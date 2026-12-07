@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_IceShard
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 14
+  displayName: Ice Shard
+  category: 0
+  act: 3
+  roleSummary: Act III fast-ish intro swarm (2-6), low HP, medium-high speed, no special ability.
+  prefab: {fileID: 9017542456664300685, guid: 651e7f1b1104c9245b8aea95539cbad5, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 2, y: 6}
+  canBeSummonedByBoss: 1
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 32
+  temporaryDefense: 0
+  temporaryMoveSpeed: 4
+  tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Intro swarm 2-6, low HP (32), 0 DEF, medium-high speed (4.0), no special ability.'
+  plannedAbilities: 0
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 3
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.33333334
+  splitChildDefense: 0
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  scorpionAttackRange: 4
+  scorpionAttackDamage: 6
+  scorpionAttackInterval: 1.6
+  rageArmorMaxHp: 50
+  berserkerEnragedMoveSpeed: 3.8
+  sandstormHazardPrefab: {fileID: 0}
+  sandstormSpawnCount: 3
+  buriedSummonCooldown: 18
+  buriedDuration: 4
+  buriedSummonCount: 4
+  crushingBoltCooldown: 6
+  crushingBoltRange: 5.5
+  crushingBoltDamage: 15
+  crushingBoltSlowMultiplier: 0.6
+  crushingBoltSlowDuration: 3
+  iceWraithBlinkDelaySeconds: 2.5
+  iceWraithBlinkDistance: 4.5
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

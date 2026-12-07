@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_IceWarden
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 18
+  displayName: Ice Warden
+  category: 0
+  act: 3
+  roleSummary: 'Exclusive mode toggle: attacks tower with light ice slow if in radius; heals nearby allies/self if no tower in radius.'
+  prefab: {fileID: 561458979036288952, guid: 4dbdce05fb7f7bb40b0f0d42b98dff46, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 1, y: 2}
+  canBeSummonedByBoss: 1
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 85
+  temporaryDefense: 10
+  temporaryMoveSpeed: 2.2
+  tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Exclusive Attack-or-Heal toggle based on tower presence inside detection radius.'
+  plannedAbilities: 8192
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 3
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.33333334
+  splitChildDefense: 0
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  scorpionAttackRange: 4
+  scorpionAttackDamage: 6
+  scorpionAttackInterval: 1.6
+  rageArmorMaxHp: 50
+  berserkerEnragedMoveSpeed: 3.8
+  sandstormHazardPrefab: {fileID: 0}
+  sandstormSpawnCount: 3
+  buriedSummonCooldown: 18
+  buriedDuration: 4
+  buriedSummonCount: 4
+  crushingBoltCooldown: 6
+  crushingBoltRange: 5.5
+  crushingBoltDamage: 15
+  crushingBoltSlowMultiplier: 0.6
+  crushingBoltSlowDuration: 3
+  iceWraithBlinkDelaySeconds: 2.5
+  iceWraithBlinkDistance: 4.5
+  iceWardenDetectionRadius: 4.5
+  iceWardenAttackDamage: 6
+  iceWardenAttackSlowMultiplier: 0.8
+  iceWardenAttackSlowDuration: 2
+  iceWardenActionInterval: 2
+  iceWardenHealAmount: 20
+  iceWardenHealRadius: 4.5
+  iceBombSlowMultiplier: 0.7
+  iceBombSlowDuration: 2.5
+  iceBombDeathSlowRadius: 3.5
+  crystalAnchorHealthRatio: 0.4
+  crystalAnchorAheadSpeedBoost: 1.25
+  crystalAnchorBehindSlowFraction: 0.15
+  kingShieldMaxHp: 180
+  kingThreshold1: 0.7
+  kingThreshold2: 0.4
+  kingThreshold3: 0.15
+  kingThresholdPauseDuration: 3
+  kingThresholdSummonMin: 5
+  kingThresholdSummonMax: 10
+  kingSupportMinNearbyAllies: 5
+  kingSupportRadius: 6
+  kingSupportCooldown: 4
+  kingSupportSpeedBoost: 1.25
+  kingSupportHealAmount: 12
+  kingRangedHpThreshold: 0.3
+  kingRangedRange: 6
+  kingRangedDamage: 18
+  kingRangedInterval: 1.8
+  blizzardHazardPrefab: {fileID: 0}
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f48c5124b3dc817408a151f44fe88acd, type: 3}
+  m_Name: UILabelsConfig_Default
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.UI.UILabelsConfig
+  gameTitle: 'CRYSTALFORGE: SHARDS OF SURVIVAL'
+  gameSubtitle: "Act I \u2014 Forest Defense (Placeholder UI)"
+  playButtonLabel: Play
+  mapSelectButtonLabel: Select Map
+  settingsButtonLabel: Settings
+  quitButtonLabel: Quit
+  backButtonLabel: Back
+  launchMapButtonLabel: Play Map
+  mapSelectionTitle: SELECT FOREST MAP
+  coinsFormat: 'COINS: {0}'
+  waveFormat: 'WAVE: {0}/{1}'
+  baseHpFormat: 'BASE HP: {0}/{1}'
+  towerCostFormat: '{0} ({1}c)'
+  upgradeButtonFormat: Upgrade -> Lv{0} ({1}c)
+  maxLevelLabel: MAX LEVEL
+  startWaveLabel: Start Wave
+  pauseButtonLabel: Pause
+  pausedTitle: GAME PAUSED
+  resumeButtonLabel: Resume
+  restartButtonLabel: Restart Map
+  mainMenuButtonLabel: Main Menu
+  settingsTitle: SETTINGS
+  victoryTitle: VICTORY!
+  defeatTitle: DEFEAT
+  panelBackgroundSprite: {fileID: 0}
+  buttonSprite: {fileID: 0}
+  coinIconSprite: {fileID: 0}
+  primaryAccentColor: {r: 1, g: 0.84, b: 0.31, a: 1}
+  panelTintColor: {r: 0.08, g: 0.11, b: 0.14, a: 0.88}

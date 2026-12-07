@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec0f4596403ea54cb71391074e33734, type: 3}
+  m_Name: TowerDef_BarrackLevel1
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Towers.TowerDefinition
+  towerId: barrack_tower_lv1
+  displayName: Barrack Tower Lv1
+  towerLevel: 1
+  prefab: {fileID: 5236840552038953533, guid: d321cf72b26c66c4d9016afea3c3b363, type: 3}
+  costIsPrototypePlaceholder: 1
+  purchaseCost: 100
+  overridePrefabCombatStats: 0
+  attackDamage: 3
+  attackInterval: 1.5
+  attackRange: 3
+  projectileSpeed: 0
+  targetingPriority: 0
+  placementSurface: 1
+  endpointBufferCells: 1
+  isBarrackTower: 1
+  barrackSettings:
+    barrackMaxHp: 60
+    guardRadius: 4
+    maxActiveSoldiers: 3
+    initialSoldierCount: 1
+    soldierRegenInterval: 8
+    soldierPrefab: {fileID: 8403911259606607662, guid: adad28922569e9249ae97fa9638e6eec, type: 3}
+    soldierMaxHp: 20
+    soldierMeleeDamage: 3
+    soldierAttackInterval: 1.2
+    soldierMeleeRange: 1
+    soldierMoveSpeed: 3.5
+  upgradeTiers:
+  - targetLevel: 2
+    tierLabel: Lv2 - Reinforced Garrison (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 80
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 30
+    maxActiveSoldiersBonus: 1
+    guardRadiusBonus: 0.5
+    soldierRegenIntervalDelta: -1
+    soldierMaxHpBonus: 8
+    soldierMeleeDamageBonus: 1.5
+    soldierAttackIntervalDelta: -0.1
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 3
+    tierLabel: Lv3 - Veteran Guard (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 110
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 30
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0.5
+    soldierRegenIntervalDelta: -1
+    soldierMaxHpBonus: 10
+    soldierMeleeDamageBonus: 2
+    soldierAttackIntervalDelta: -0.1
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 4
+    tierLabel: Lv4 - Bastion Keep (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 145
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 40
+    maxActiveSoldiersBonus: 1
+    guardRadiusBonus: 0.5
+    soldierRegenIntervalDelta: -0.5
+    soldierMaxHpBonus: 12
+    soldierMeleeDamageBonus: 2.5
+    soldierAttackIntervalDelta: -0.05
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 5
+    tierLabel: Lv5 - Vanguard Citadel (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 185
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 50
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0.5
+    soldierRegenIntervalDelta: -0.5
+    soldierMaxHpBonus: 15
+    soldierMeleeDamageBonus: 3
+    soldierAttackIntervalDelta: -0.05
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  cannonBlastConfig:
+    enabledOnTower: 0
+    unlockLevel: 3
+    blastRadius: 2.2
+    initialAoEDamageMultiplier: 0.5
+    skillUpgradeCost: 80
+    upgradedAoEDamageMultiplier: 1
+  archerEnhancementConfig:
+    enabledOnTower: 0
+    unlockLevel: 3
+    skillMode: 1
+    skillUpgradeCost: 60
+    baseExtraTargets: 1
+    upgradedExtraTargets: 2
+    baseSecondaryDamageMultiplier: 0.5
+    upgradedSecondaryDamageMultiplier: 0.75
+    secondarySearchRadius: 2.5
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
+  notes: "PROVISIONAL PROTOTYPE \u2014 NOT FINAL BALANCE. Barrack Tower Level 1 (Cost=100, HP=60, GuardRadius=4, InitialSoldiers=1, MaxSoldiers=3, SoldierHP=20, MeleeDmg=3, Interval=1.2s, Range=1, Speed=3.5, Regen=8s). Path placement with 1-block Spawn/Base exclusion. Upgrades/skills intentionally unimplemented."

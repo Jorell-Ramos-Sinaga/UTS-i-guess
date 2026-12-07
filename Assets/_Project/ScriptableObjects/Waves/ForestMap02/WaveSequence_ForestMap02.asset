@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_ForestMap02
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: forestmap02_sequence
+  displayName: Forest Map 02 Wave Sequence (10 Waves, TBD)
+  isPrototypeTbd: 1
+  notes: Provisional 10-wave multi-spawn sequence for CF_Forest_Map_02 (East-Side Base, West-to-East River Bend). NOT final campaign balance.
+  waves:
+  - {fileID: 11400000, guid: fbf367d47d73999438ab1a19337b2c5c, type: 2}
+  - {fileID: 11400000, guid: b1b7b020f615abd4ca7aa3f6d24dcd52, type: 2}
+  - {fileID: 11400000, guid: 9f80821308d2d75498d3a2a0564b0fc6, type: 2}
+  - {fileID: 11400000, guid: 3f5cb466ec21f404cba0da78a4aa7bce, type: 2}
+  - {fileID: 11400000, guid: 030f97b0cca4fd24d80b1215b3e216e9, type: 2}
+  - {fileID: 11400000, guid: 42b9f9877764af64aa1ec826ed9d3bb8, type: 2}
+  - {fileID: 11400000, guid: 5a5cd36a8f3358645bc7c6c7f605027f, type: 2}
+  - {fileID: 11400000, guid: 0723ac21a78e19c41a5c8a8ee33ddf72, type: 2}
+  - {fileID: 11400000, guid: 2067b78b840e56c4f81874fde3b7262d, type: 2}
+  - {fileID: 11400000, guid: cf0f2116721637a4996ca0ba37bbc3f6, type: 2}

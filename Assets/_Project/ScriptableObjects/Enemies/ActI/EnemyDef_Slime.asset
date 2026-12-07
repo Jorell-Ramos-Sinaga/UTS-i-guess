@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_Slime
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 0
+  displayName: Slime
+  category: 0
+  act: 1
+  roleSummary: "Swarm enemy \u2014 appears in groups of 2-6; no unique skill."
+  prefab: {fileID: 5445091470926847419, guid: 8bff5714ed12b0c47906039fbf2fe5c3, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 2, y: 6}
+  canBeSummonedByBoss: 0
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 30
+  temporaryDefense: 0
+  temporaryMoveSpeed: 3
+  tbdDesignNotes: 'GDD tier: Low HP, Medium Speed, No DEF. Numeric HP/Speed are temporary TBD placeholders.'
+  plannedAbilities: 0
+  plannedMaxPhaseThroughPerJourney: 0

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ForestMap02_04
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: forestmap02_wave_04
+  displayName: ForestMap02 - Wave 4 (TBD)
+  isPrototypeTbd: 1
+  notes: 'Provisional Map 02 Wave 4 (TBD): Three-spawn concurrent rush.'
+  spawnGroups:
+  - groupLabel: Goblins - SpawnA (Concurrent)
+    enemyType: 1
+    spawnId: 0
+    count: 4
+    spawnInterval: 0.4
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Slimes - SpawnB (Concurrent)
+    enemyType: 0
+    spawnId: 1
+    count: 4
+    spawnInterval: 0.4
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Goblins - SpawnC
+    enemyType: 1
+    spawnId: 2
+    count: 3
+    spawnInterval: 0.4
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

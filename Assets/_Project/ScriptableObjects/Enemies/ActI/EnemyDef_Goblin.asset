@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_Goblin
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 1
+  displayName: Goblin
+  category: 0
+  act: 1
+  roleSummary: "Fast runner \u2014 appears in groups of 2-3; relies on high movement speed."
+  prefab: {fileID: 2147784761677538162, guid: 8909ec0105cfaaa4b8caeafe84ac0171, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 2, y: 3}
+  canBeSummonedByBoss: 0
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 30
+  temporaryDefense: 0
+  temporaryMoveSpeed: 4.2
+  tbdDesignNotes: 'PROVISIONAL ACT I BALANCE (TBD): Low HP (30), Fast Speed (4.2, fastest in Act I), No DEF (0). Smoothed from 35 HP / 5.0 speed in Task 18 for fair early-wave defense pacing.'
+  plannedAbilities: 0
+  plannedMaxPhaseThroughPerJourney: 0
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

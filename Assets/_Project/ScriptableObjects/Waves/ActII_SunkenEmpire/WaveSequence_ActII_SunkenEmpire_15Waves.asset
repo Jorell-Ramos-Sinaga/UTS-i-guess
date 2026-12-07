@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_ActII_SunkenEmpire_15Waves
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: act2_sunken_empire_15waves
+  displayName: "Act II \u2014 Sunken Empire 15 Waves (TBD)"
+  isPrototypeTbd: 1
+  notes: Provisional 15-wave Act II Sunken Empire sequence featuring all 8 Act II enemies culminating in Sand Colossus on Wave 15.
+  waves:
+  - {fileID: 11400000, guid: 94f496b00390662469c61a6275ca9fb4, type: 2}
+  - {fileID: 11400000, guid: 7b38fd31e2bd1d64dac27aae61b6d4ce, type: 2}
+  - {fileID: 11400000, guid: 66a5489efa424484b81766138cda880a, type: 2}
+  - {fileID: 11400000, guid: 53d4cab9cdef591429d4e008ac2c6338, type: 2}
+  - {fileID: 11400000, guid: e4ebfe1ff8f2ee044b87477a239451cf, type: 2}
+  - {fileID: 11400000, guid: caf7fb014ef31ea468aa722f46fa5e9c, type: 2}
+  - {fileID: 11400000, guid: 2f208dfb9526a4e4eb4e19603743f60b, type: 2}
+  - {fileID: 11400000, guid: 2ad1ccd2bfc705542a4c6268f7b87c73, type: 2}
+  - {fileID: 11400000, guid: 7d371c826714ba742984c5214ba06090, type: 2}
+  - {fileID: 11400000, guid: eed596c8e96b98a43a43ba0b8e402906, type: 2}
+  - {fileID: 11400000, guid: 6fd5849ede92b724b8110ff1d58b294b, type: 2}
+  - {fileID: 11400000, guid: 1b74622093b51b04eb5a533225a87389, type: 2}
+  - {fileID: 11400000, guid: 01604ef86f8a7784c81e67ee98f02cb3, type: 2}
+  - {fileID: 11400000, guid: 95133ab0dba6eea47ab7754e2e4023c9, type: 2}
+  - {fileID: 11400000, guid: 8c358145641cd7b46bbe15daf3d020ca, type: 2}

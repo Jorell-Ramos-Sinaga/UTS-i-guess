@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_SandColossus
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 13
+  displayName: Sand Colossus
+  category: 1
+  act: 2
+  roleSummary: Act II Boss; spawns 3 Sandstorm hazards, burrows invulnerably to summon up to 4 Act II units, and fires Crushing Sand Bolt.
+  prefab: {fileID: 6101196595387206923, guid: 5620e972e023add43a8d96cff433b893, type: 3}
+  leakDamage: 7
+  spawnGroupSizeRange: {x: 1, y: 1}
+  canBeSummonedByBoss: 0
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 480
+  temporaryDefense: 25
+  temporaryMoveSpeed: 1.1
+  tbdDesignNotes: Provisional Act II Boss stats (TBD). Leak damage 7. Spawns 3 Sandstorms, Buried Summoning (up to 4), Crushing Sand Bolt (damage + slow).
+  plannedAbilities: 3584
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 3
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.33333334
+  splitChildDefense: 0
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  scorpionAttackRange: 4
+  scorpionAttackDamage: 6
+  scorpionAttackInterval: 1.6
+  rageArmorMaxHp: 50
+  berserkerEnragedMoveSpeed: 3.8
+  sandstormHazardPrefab: {fileID: 3797512221586591925, guid: c699a4d11d571e645a88fc1f3cd27210, type: 3}
+  sandstormSpawnCount: 3
+  buriedSummonCooldown: 18
+  buriedDuration: 4
+  buriedSummonCount: 4
+  crushingBoltCooldown: 6
+  crushingBoltRange: 5.5
+  crushingBoltDamage: 15
+  crushingBoltSlowMultiplier: 0.6
+  crushingBoltSlowDuration: 3
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

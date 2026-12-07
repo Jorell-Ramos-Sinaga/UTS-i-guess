@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_Proto_01
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: proto_wave_01
+  displayName: Prototype Wave 1 (TBD)
+  isPrototypeTbd: 1
+  notes: 'Temporary prototype wave (TBD): 3 Slimes followed by 2 Goblins after a 2.0s group delay. NOT final campaign data.'
+  spawnGroups:
+  - groupLabel: Slime Group (TBD)
+    enemyType: 0
+    count: 3
+    spawnInterval: 0.5
+    delayBeforeNextGroup: 2
+  - groupLabel: Goblin Group (TBD)
+    enemyType: 1
+    count: 2
+    spawnInterval: 0.4
+    delayBeforeNextGroup: 0

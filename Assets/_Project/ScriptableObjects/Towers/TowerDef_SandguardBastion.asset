@@ -1,0 +1,183 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec0f4596403ea54cb71391074e33734, type: 3}
+  m_Name: TowerDef_SandguardBastion
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Towers.TowerDefinition
+  towerId: sandguard_bastion_lv1
+  displayName: Sandguard Bastion Lv1
+  towerLevel: 1
+  prefab: {fileID: 592529010876125578, guid: 047698d7c88e96c4f863043e3e7a32e4, type: 3}
+  costIsPrototypePlaceholder: 1
+  purchaseCost: 90
+  overridePrefabCombatStats: 0
+  attackDamage: 3
+  attackInterval: 1.5
+  attackRange: 3
+  projectileSpeed: 0
+  targetingPriority: 0
+  placementSurface: 1
+  endpointBufferCells: 1
+  isBarrackTower: 0
+  barrackSettings:
+    barrackMaxHp: 60
+    guardRadius: 4
+    maxActiveSoldiers: 3
+    initialSoldierCount: 1
+    soldierRegenInterval: 8
+    soldierPrefab: {fileID: 0}
+    soldierMaxHp: 20
+    soldierMeleeDamage: 3
+    soldierAttackInterval: 1.2
+    soldierMeleeRange: 1
+    soldierMoveSpeed: 3.5
+  isSandguardBastionTower: 1
+  sandguardSettings:
+    isProvisionalPrototype: 1
+    buildingMaxHp: 120
+    blockRadius: 0.75
+    sandBarrierCooldown: 4.5
+    sandBarrierDuration: 3
+    sandBarrierRadius: 2.2
+    sandBarrierDamage: 6
+    sandBarrierSlowFraction: 0.2
+    sandBarrierSlowDuration: 2
+    shiftingDunesUnlockLevel: 2
+    shiftingDunesPlusUnlockLevel: 4
+    shiftingDunesBaseRadius: 2.8
+    shiftingDunesPlusRadius: 3.8
+    shiftingDunesBaseDuration: 4.5
+    shiftingDunesPlusDuration: 6.5
+    shiftingDunesBaseSlowFraction: 0.3
+    shiftingDunesPlusSlowFraction: 0.45
+    maxSlowCapFraction: 0.5
+    buriedFortressUnlockLevel: 3
+    reinforcedFortressUnlockLevel: 5
+    protectionRadius: 4.5
+    protectionCooldown: 6
+    protectionDuration: 3.5
+    buriedFortressDamageReduction: 0.3
+    reinforcedFortressDamageReduction: 0.5
+  upgradeTiers:
+  - targetLevel: 2
+    tierLabel: Lv2 - Shifting Dunes (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 70
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 35
+    sandguardProtectionRadiusBonus: 0.5
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 1
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+  - targetLevel: 3
+    tierLabel: Lv3 - Buried Fortress (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 95
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 40
+    sandguardProtectionRadiusBonus: 0.5
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 1
+    unlocksReinforcedFortress: 0
+  - targetLevel: 4
+    tierLabel: Lv4 - Shifting Dunes+ (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 130
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 45
+    sandguardProtectionRadiusBonus: 0.5
+    sandguardProtectionStrengthBonus: 0.05
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 1
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+  - targetLevel: 5
+    tierLabel: Lv5 - Reinforced Fortress (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 170
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 60
+    sandguardProtectionRadiusBonus: 0.5
+    sandguardProtectionStrengthBonus: 0.05
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 1
+  cannonBlastConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    blastRadius: 2.2
+    initialAoEDamageMultiplier: 0.5
+    skillUpgradeCost: 80
+    upgradedAoEDamageMultiplier: 1
+  archerEnhancementConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    skillMode: 2
+    skillUpgradeCost: 60
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
+    baseExtraTargets: 1
+    upgradedExtraTargets: 2
+    baseSecondaryDamageMultiplier: 0.5
+    upgradedSecondaryDamageMultiplier: 0.75
+    secondarySearchRadius: 2.5
+  notes: "PROVISIONAL PROTOTYPE (TBD) \u2014 Act II Path Tower: Sandguard Bastion. Base Sand Barrier (minor dmg + light slow), Lv2/4 Shifting Dunes/Dunes+ (expanded radius/duration/slow with 50% cap), Lv3/5 Buried/Reinforced Fortress (temporary damage protection for nearby BarrackSoldiers, no invulnerability/extra soldiers)."

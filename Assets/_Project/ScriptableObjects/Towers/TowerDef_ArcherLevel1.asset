@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec0f4596403ea54cb71391074e33734, type: 3}
+  m_Name: TowerDef_ArcherLevel1
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Towers.TowerDefinition
+  towerId: archer_tower_lv1
+  displayName: Archer Tower Lv1
+  towerLevel: 1
+  prefab: {fileID: 322498707133546487, guid: c8aaa979b6e96944fb7eaa2d74653260, type: 3}
+  costIsPrototypePlaceholder: 1
+  purchaseCost: 50
+  overridePrefabCombatStats: 1
+  attackDamage: 3
+  attackInterval: 1.5
+  attackRange: 3
+  projectileSpeed: 0
+  targetingPriority: 1
+  placementSurface: 0
+  endpointBufferCells: 1
+  isBarrackTower: 0
+  barrackSettings:
+    barrackMaxHp: 60
+    guardRadius: 4
+    maxActiveSoldiers: 3
+    initialSoldierCount: 1
+    soldierRegenInterval: 8
+    soldierPrefab: {fileID: 0}
+    soldierMaxHp: 20
+    soldierMeleeDamage: 3
+    soldierAttackInterval: 1.2
+    soldierMeleeRange: 1
+    soldierMoveSpeed: 3.5
+  upgradeTiers:
+  - targetLevel: 2
+    tierLabel: Lv2 - Sharp Fletching (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 45
+    attackDamageBonus: 2
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 3
+    tierLabel: Lv3 - Hunter's Mark Unlocked (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 70
+    attackDamageBonus: 2
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 1
+  - targetLevel: 4
+    tierLabel: Lv4 - Marksman Volley (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 90
+    attackDamageBonus: 3
+    attackIntervalDelta: -0.1
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 5
+    tierLabel: Lv5 - Master Archer (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 120
+    attackDamageBonus: 4
+    attackIntervalDelta: -0.1
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  cannonBlastConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    blastRadius: 2.2
+    initialAoEDamageMultiplier: 0.5
+    skillUpgradeCost: 80
+    upgradedAoEDamageMultiplier: 1
+  archerEnhancementConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 1
+    unlockLevel: 3
+    skillMode: 2
+    skillUpgradeCost: 60
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
+    baseExtraTargets: 1
+    upgradedExtraTargets: 2
+    baseSecondaryDamageMultiplier: 0.5
+    upgradedSecondaryDamageMultiplier: 0.75
+    secondarySearchRadius: 2.5
+  notes: "PROVISIONAL PROTOTYPE \u2014 NOT FINAL BALANCE. Archer Tower Level 1 (Damage=3, AttackInterval=1.5s, AttackRange=3, Priority=Nearest). PurchaseCost=50 reuses the approved placeholder cost pending formal approval."

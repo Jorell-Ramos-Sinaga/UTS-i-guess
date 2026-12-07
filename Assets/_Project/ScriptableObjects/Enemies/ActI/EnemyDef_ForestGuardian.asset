@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_ForestGuardian
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 5
+  displayName: Forest Guardian
+  category: 1
+  act: 1
+  roleSummary: "Act I Boss \u2014 high HP and DEF; planned abilities: Call of the Trunks & Root Emergence."
+  prefab: {fileID: 2824313006152902172, guid: 6aefb1a0559cc6d47b6236c5c9d4f45e, type: 3}
+  leakDamage: 7
+  spawnGroupSizeRange: {x: 1, y: 1}
+  canBeSummonedByBoss: 0
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 500
+  temporaryDefense: 30
+  temporaryMoveSpeed: 1.4
+  tbdDesignNotes: 'Approved Act I Boss values: HP=500, Speed=1.4, DEF=30. Abilities: Call of the Trunks (2 Trunks, 15s CD, max 4 living, 0 Coins) & Root Emergence (3 roots on stop, 10 dmg, 8s duration, max 6 active).'
+  plannedAbilities: 6
+  plannedMaxPhaseThroughPerJourney: 0
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

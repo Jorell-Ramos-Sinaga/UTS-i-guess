@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec0f4596403ea54cb71391074e33734, type: 3}
+  m_Name: TowerDef_CannonLevel1
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Towers.TowerDefinition
+  towerId: cannon_tower_lv1
+  displayName: Cannon Tower Lv1
+  towerLevel: 1
+  prefab: {fileID: 6613664760671857833, guid: 49ff3cb01796d9a42ae55042fab0ebd4, type: 3}
+  costIsPrototypePlaceholder: 1
+  purchaseCost: 75
+  overridePrefabCombatStats: 1
+  attackDamage: 8
+  attackInterval: 2.5
+  attackRange: 4
+  projectileSpeed: 12
+  targetingPriority: 1
+  placementSurface: 0
+  endpointBufferCells: 1
+  isBarrackTower: 0
+  barrackSettings:
+    barrackMaxHp: 60
+    guardRadius: 4
+    maxActiveSoldiers: 3
+    initialSoldierCount: 1
+    soldierRegenInterval: 8
+    soldierPrefab: {fileID: 0}
+    soldierMaxHp: 20
+    soldierMeleeDamage: 3
+    soldierAttackInterval: 1.2
+    soldierMeleeRange: 1
+    soldierMoveSpeed: 3.5
+  upgradeTiers:
+  - targetLevel: 2
+    tierLabel: Lv2 - Heavy Shells (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 65
+    attackDamageBonus: 4
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.25
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 3
+    tierLabel: Lv3 - Cannon Blast Unlocked (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 95
+    attackDamageBonus: 4
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.25
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 1
+    unlocksArcherEnhancement: 0
+  - targetLevel: 4
+    tierLabel: Lv4 - Siege Mortar (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 130
+    attackDamageBonus: 6
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  - targetLevel: 5
+    tierLabel: Lv5 - Shatter Cannon (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 170
+    attackDamageBonus: 8
+    attackIntervalDelta: -0.15
+    attackRangeBonus: 0.5
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+  cannonBlastConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 1
+    unlockLevel: 3
+    blastRadius: 2.4
+    initialAoEDamageMultiplier: 0.5
+    skillUpgradeCost: 80
+    upgradedAoEDamageMultiplier: 1
+  archerEnhancementConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    skillMode: 1
+    skillUpgradeCost: 60
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
+    baseExtraTargets: 1
+    upgradedExtraTargets: 2
+    baseSecondaryDamageMultiplier: 0.5
+    upgradedSecondaryDamageMultiplier: 0.75
+    secondarySearchRadius: 2.5
+  notes: "PROTOTYPE PLACEHOLDER \u2014 NOT FINAL BALANCE. Cannon Tower Level 1 (Cost=75, Damage=8, Interval=2.5s, Range=4, Speed=12, Priority=Nearest, Single-Target). Level 3 Cannon Blast AoE and Level 5 skill intentionally unimplemented."

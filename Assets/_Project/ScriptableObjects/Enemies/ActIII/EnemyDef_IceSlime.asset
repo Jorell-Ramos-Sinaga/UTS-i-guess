@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_IceSlime
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 15
+  displayName: Ice Slime
+  category: 0
+  act: 3
+  roleSummary: Act III slime variant (2-6), low HP, medium speed, low-medium DEF; splits into 2 children (1/4 HP) on death.
+  prefab: {fileID: 8046515588311627168, guid: 3d3cf1f7d7e8e2e4380f0625ccc98d6d, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 2, y: 6}
+  canBeSummonedByBoss: 1
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 40
+  temporaryDefense: 10
+  temporaryMoveSpeed: 2.8
+  tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Group 2-6, HP=40, DEF=10, Speed=2.8. Splits into 2 children (1/4 HP = 10, DEF=5) on death.'
+  plannedAbilities: 8
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 2
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.5
+  splitChildDefense: 5
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  scorpionAttackRange: 4
+  scorpionAttackDamage: 6
+  scorpionAttackInterval: 1.6
+  rageArmorMaxHp: 50
+  berserkerEnragedMoveSpeed: 3.8
+  sandstormHazardPrefab: {fileID: 0}
+  sandstormSpawnCount: 3
+  buriedSummonCooldown: 18
+  buriedDuration: 4
+  buriedSummonCount: 4
+  crushingBoltCooldown: 6
+  crushingBoltRange: 5.5
+  crushingBoltDamage: 15
+  crushingBoltSlowMultiplier: 0.6
+  crushingBoltSlowDuration: 3
+  iceWraithBlinkDelaySeconds: 2.5
+  iceWraithBlinkDistance: 4.5
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ActII_SunkenEmpire_W03
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: act2_sunken_w03
+  displayName: W03 - Fractured Stone (TBD)
+  isPrototypeTbd: 1
+  notes: "Provisional Act II Sunken Empire wave 03 (TBD \u2014 Inspector-editable)."
+  spawnGroups:
+  - groupLabel: 
+    enemyType: 7
+    spawnId: 1
+    count: 2
+    spawnInterval: 1.5
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0.5
+  - groupLabel: 
+    enemyType: 6
+    spawnId: 0
+    count: 4
+    spawnInterval: 0.75
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

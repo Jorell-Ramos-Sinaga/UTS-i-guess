@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe44a7bc3e16a664c86a891eb68c61bb, type: 3}
+  m_Name: MapCatalog_ForestActI
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.UI.MapCatalogDefinition
+  mainMenuSceneName: CF_MainMenu
+  mainMenuScenePath: Assets/_Project/Scenes/CF_MainMenu.unity
+  maps:
+  - mapId: forest_map_01
+    displayTitle: "Forest Map 01 \u2014 Canopy Crossroads"
+    subtitle: 3 Spawns -> 2 Paths -> North Base (10 Provisional Waves)
+    description: Defend the northern crystal as Spawn A & B merge onto Shared Path 1 while Spawn C flanks along Path 2.
+    sceneName: CF_Forest_Map_01
+    scenePath: Assets/_Project/Scenes/CF_Forest_Map_01.unity
+    difficultyTag: Act I - Level 1 (TBD)
+    previewIcon: {fileID: 0}
+    accentColor: {r: 0.25, g: 0.85, b: 0.45, a: 1}
+    isUnlockedByDefault: 1
+    isPrototypeEntry: 0
+  - mapId: forest_map_02
+    displayTitle: "Forest Map 02 \u2014 River Bend"
+    subtitle: 3 Spawns -> 2 Paths -> East Base (10 Provisional Waves)
+    description: Hold the eastern river approach against twin western lanes and a southern Path 2 bypass.
+    sceneName: CF_Forest_Map_02
+    scenePath: Assets/_Project/Scenes/CF_Forest_Map_02.unity
+    difficultyTag: Act I - Level 2 (TBD)
+    previewIcon: {fileID: 0}
+    accentColor: {r: 0.2, g: 0.72, b: 0.9, a: 1}
+    isUnlockedByDefault: 1
+    isPrototypeEntry: 0
+  - mapId: forest_map_03
+    displayTitle: "Forest Map 03 \u2014 Citadel Pinch"
+    subtitle: 3 Spawns -> 2 Paths -> South Base (10 Provisional Waves)
+    description: Withstand a north-to-south pincer assault culminating in the Forest Guardian boss.
+    sceneName: CF_Forest_Map_03
+    scenePath: Assets/_Project/Scenes/CF_Forest_Map_03.unity
+    difficultyTag: Act I - Level 3 (TBD)
+    previewIcon: {fileID: 0}
+    accentColor: {r: 0.95, g: 0.55, b: 0.2, a: 1}
+    isUnlockedByDefault: 1
+    isPrototypeEntry: 0
+  - mapId: proto_forest
+    displayTitle: Prototype Forest (Regression)
+    subtitle: Single-Path Baseline (2 Waves)
+    description: Original single-path regression arena kept intact for automated tests.
+    sceneName: CF_Prototype_Forest
+    scenePath: Assets/_Project/Scenes/CF_Prototype_Forest.unity
+    difficultyTag: Prototype
+    previewIcon: {fileID: 0}
+    accentColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+    isUnlockedByDefault: 1
+    isPrototypeEntry: 1

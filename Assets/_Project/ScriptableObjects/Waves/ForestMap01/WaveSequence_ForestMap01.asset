@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_ForestMap01
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: forest_map01_sequence
+  displayName: Forest Map 01 Wave Sequence (10 Waves, TBD)
+  isPrototypeTbd: 1
+  notes: Provisional 10-wave multi-spawn sequence for CF_Forest_Map_01 covering SpawnA, SpawnB, SpawnC, and all 6 Act I enemies (including Forest Guardian in Wave 10). Fully editable via Unity Inspector. NOT final campaign balance.
+  waves:
+  - {fileID: 11400000, guid: cc6cf2cc49d2b2249a6bde9e0f872a6b, type: 2}
+  - {fileID: 11400000, guid: e6b26736c593f0047a70794692aca9f6, type: 2}
+  - {fileID: 11400000, guid: 578b8b472d7dbd942a1cef7a1471036e, type: 2}
+  - {fileID: 11400000, guid: 190dfc32354c2a94e8e104543ebeb059, type: 2}
+  - {fileID: 11400000, guid: d8cf9229c2b0bdc428c584731c9a4893, type: 2}
+  - {fileID: 11400000, guid: d03b04913af3dd64e94f0da60dd9695f, type: 2}
+  - {fileID: 11400000, guid: b77abcb85ce1d5e43a2d7b784985af78, type: 2}
+  - {fileID: 11400000, guid: 51d91460a1356d14cb5842103b464fd0, type: 2}
+  - {fileID: 11400000, guid: 29c152f97f4bc4e46a50d63ea7c04b9b, type: 2}
+  - {fileID: 11400000, guid: d7e21bcdabb99c84dbccd0293b8b27d4, type: 2}

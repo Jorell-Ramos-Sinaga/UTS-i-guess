@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_Prototype_Forest
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: proto_forest_sequence
+  displayName: Prototype Forest Wave Sequence (TBD)
+  isPrototypeTbd: 1
+  notes: Temporary 2-wave prototype sequence for verifying WaveManager in CF_Prototype_Forest. NOT final campaign progression.
+  waves:
+  - {fileID: 11400000, guid: 4a7ce656a8387cf4da1bcc6a56b6aeb1, type: 2}
+  - {fileID: 11400000, guid: 92ff9bab6319c0c40b27f5051d34d4e3, type: 2}

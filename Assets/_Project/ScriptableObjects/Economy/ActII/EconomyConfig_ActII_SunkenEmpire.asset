@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 349925b4285bb524496d91ab4d4d4e53, type: 3}
+  m_Name: EconomyConfig_ActII_SunkenEmpire
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Economy.LevelEconomyConfig
+  configId: act2_sunken_empire_economy
+  displayName: Act II Sunken Empire Economy (PROVISIONAL / TBD)
+  valuesAreTbd: 1
+  tbdNotes: 'PROVISIONAL ACT II ECONOMY (TBD): Starting=120, Act II enemy kill rewards + 15-wave escalating clear rewards. Tunable in Inspector.'
+  startingCoins: 120
+  defaultEnemyKillReward: 8
+  enemyKillRewardOverrides:
+  - enemyType: 6
+    coins: 6
+  - enemyType: 7
+    coins: 16
+  - enemyType: 8
+    coins: 14
+  - enemyType: 9
+    coins: 18
+  - enemyType: 10
+    coins: 14
+  - enemyType: 11
+    coins: 15
+  - enemyType: 12
+    coins: 18
+  - enemyType: 13
+    coins: 120
+  defaultWaveClearReward: 25
+  waveClearRewardOverrides:
+  - waveIndex: 0
+    coins: 25
+  - waveIndex: 1
+    coins: 25
+  - waveIndex: 2
+    coins: 30
+  - waveIndex: 3
+    coins: 30
+  - waveIndex: 4
+    coins: 35
+  - waveIndex: 5
+    coins: 35
+  - waveIndex: 6
+    coins: 40
+  - waveIndex: 7
+    coins: 40
+  - waveIndex: 8
+    coins: 45
+  - waveIndex: 9
+    coins: 50
+  - waveIndex: 10
+    coins: 55
+  - waveIndex: 11
+    coins: 60
+  - waveIndex: 12
+    coins: 65
+  - waveIndex: 13
+    coins: 70
+  - waveIndex: 14
+    coins: 80

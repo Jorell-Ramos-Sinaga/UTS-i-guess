@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ForestMap01_07
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: forest_map01_wave_07
+  displayName: Forest Map 01 - Wave 7 (TBD)
+  isPrototypeTbd: 1
+  notes: 'Provisional Forest Map 01 Wave 7 (TBD): 3 Wraiths (SpawnA) concurrent with 3 Trunks (SpawnB), followed sequentially (1.4s) by 4 Goblins (SpawnC). Total 10. NOT final campaign balance.'
+  spawnGroups:
+  - groupLabel: Wraith Group - SpawnA (Concurrent)
+    enemyType: 3
+    spawnId: 0
+    count: 3
+    spawnInterval: 0.65
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Trunk Group - SpawnB (Sequential)
+    enemyType: 4
+    spawnId: 1
+    count: 3
+    spawnInterval: 0.5
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 1.4
+  - groupLabel: Goblin Group - SpawnC
+    enemyType: 1
+    spawnId: 2
+    count: 4
+    spawnInterval: 0.35
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

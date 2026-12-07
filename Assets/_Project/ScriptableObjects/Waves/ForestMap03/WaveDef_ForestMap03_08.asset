@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ForestMap03_08
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: forestmap03_wave_08
+  displayName: ForestMap03 - Wave 8 (TBD)
+  isPrototypeTbd: 1
+  notes: 'Provisional Map 03 Wave 8 (TBD): Relentless dual-wing siege.'
+  spawnGroups:
+  - groupLabel: Golems - SpawnA (Concurrent)
+    enemyType: 2
+    spawnId: 0
+    count: 3
+    spawnInterval: 0.8
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Wraiths - SpawnC (Sequential)
+    enemyType: 3
+    spawnId: 2
+    count: 4
+    spawnInterval: 0.55
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 1.4
+  - groupLabel: Trunks - SpawnB (Concurrent)
+    enemyType: 4
+    spawnId: 1
+    count: 4
+    spawnInterval: 0.45
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Golems - SpawnC
+    enemyType: 2
+    spawnId: 2
+    count: 2
+    spawnInterval: 0.8
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

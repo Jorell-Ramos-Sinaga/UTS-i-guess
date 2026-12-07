@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_ForestMap03
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: forestmap03_sequence
+  displayName: Forest Map 03 Wave Sequence (10 Waves, TBD)
+  isPrototypeTbd: 1
+  notes: Provisional 10-wave multi-spawn sequence for CF_Forest_Map_03 (South-Center Citadel, Dual-Flank Pinch). NOT final campaign balance.
+  waves:
+  - {fileID: 11400000, guid: 524d68bc609df364799113bb1d78163c, type: 2}
+  - {fileID: 11400000, guid: cd0fc2e81de1b97419030cfccf5ffe4e, type: 2}
+  - {fileID: 11400000, guid: 5cdcbefb6e3475245b5f17299ed455cd, type: 2}
+  - {fileID: 11400000, guid: fa89c664c13b12a4a803d8da0b742748, type: 2}
+  - {fileID: 11400000, guid: 506772731959d1b4a95ca0d8749ddb6c, type: 2}
+  - {fileID: 11400000, guid: 79f16df521ed14946922fd6ee91f7095, type: 2}
+  - {fileID: 11400000, guid: 2ce1a0f2723fc1b46824840e3c0e8457, type: 2}
+  - {fileID: 11400000, guid: 6d8ab4898dbf5fc409d772c533218adf, type: 2}
+  - {fileID: 11400000, guid: 5c8b8895ca9eef048b93cc03e0ca6f4d, type: 2}
+  - {fileID: 11400000, guid: 20bf7f0ea51f7e64ea8a2dff19528bcc, type: 2}

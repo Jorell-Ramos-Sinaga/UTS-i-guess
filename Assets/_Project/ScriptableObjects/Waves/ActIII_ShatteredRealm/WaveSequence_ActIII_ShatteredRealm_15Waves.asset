@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b37781f1e5c6d204f9394059cddeb3ee, type: 3}
+  m_Name: WaveSequence_ActIII_ShatteredRealm_15Waves
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveSequenceDefinition
+  sequenceId: act3_shattered_realm_15waves
+  displayName: "Act III \u2014 Shattered Realm 15 Waves (TBD)"
+  isPrototypeTbd: 1
+  notes: Provisional 15-wave Act III Shattered Realm sequence featuring all 9 Act III enemies culminating in Final Boss The Corrupted King on Wave 15.
+  waves:
+  - {fileID: 11400000, guid: ca072b58dbb3a1c459764c4ad2fa8e5d, type: 2}
+  - {fileID: 11400000, guid: 015467c841ed6434f95072f47394882a, type: 2}
+  - {fileID: 11400000, guid: e989b7c1499245e46b9476a036b51744, type: 2}
+  - {fileID: 11400000, guid: 62db1588075bd674aad3fed26d02a4ed, type: 2}
+  - {fileID: 11400000, guid: eb58388839366b2498d02ed53efffb28, type: 2}
+  - {fileID: 11400000, guid: 982eb051134da05439249d6a3a1fdb5f, type: 2}
+  - {fileID: 11400000, guid: aa7ca1f343b1bcc46aaa993ba8572e98, type: 2}
+  - {fileID: 11400000, guid: d4f8cbae5c0844445a2f43c70b549a5f, type: 2}
+  - {fileID: 11400000, guid: c437dad09aef4314887b79b31a8efab0, type: 2}
+  - {fileID: 11400000, guid: 65fc3d46d547adc40bc53a3c213e433b, type: 2}
+  - {fileID: 11400000, guid: 1d3529e1ec2edff418efe41ce2a62020, type: 2}
+  - {fileID: 11400000, guid: 6b65785c52e1c914ab854dc5e5364a99, type: 2}
+  - {fileID: 11400000, guid: 9bcd82c3a19a0834cb27255d2b3de478, type: 2}
+  - {fileID: 11400000, guid: 8ada04848005ae4419e0fb53ed37ac5c, type: 2}
+  - {fileID: 11400000, guid: e5b557b6f58a06c44a98bc6b3c82f5d8, type: 2}

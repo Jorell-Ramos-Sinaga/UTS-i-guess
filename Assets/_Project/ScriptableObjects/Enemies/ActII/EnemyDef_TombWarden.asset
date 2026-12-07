@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_TombWarden
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 9
+  displayName: Tomb Warden
+  category: 0
+  act: 2
+  roleSummary: "Act II healer \u2014 medium HP, low DEF, normal speed; heals nearby allies including self and redistributes unused heal."
+  prefab: {fileID: 2879414223094002312, guid: b6df28af471b4384eac96365c03492c7, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 1, y: 2}
+  canBeSummonedByBoss: 0
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 85
+  temporaryDefense: 8
+  temporaryMoveSpeed: 2.6
+  tbdDesignNotes: 'PROVISIONAL ACT II (TBD): Medium HP (85), Low DEF (8), Speed (2.6). Heals 24 HP pool within 4.5u every 5.0s with overflow redistribution.'
+  plannedAbilities: 32
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 3
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.33333334
+  splitChildDefense: 0
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

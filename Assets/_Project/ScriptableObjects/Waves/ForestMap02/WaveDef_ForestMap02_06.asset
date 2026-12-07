@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ForestMap02_06
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: forestmap02_wave_06
+  displayName: ForestMap02 - Wave 6 (TBD)
+  isPrototypeTbd: 1
+  notes: 'Provisional Map 02 Wave 6 (TBD): Rapid Goblin wave with Golem follow-up.'
+  spawnGroups:
+  - groupLabel: Goblins - SpawnB (Concurrent)
+    enemyType: 1
+    spawnId: 1
+    count: 5
+    spawnInterval: 0.35
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Trunks - SpawnC (Sequential)
+    enemyType: 4
+    spawnId: 2
+    count: 4
+    spawnInterval: 0.45
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 1.3
+  - groupLabel: Golems - SpawnA
+    enemyType: 2
+    spawnId: 0
+    count: 2
+    spawnInterval: 0.85
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

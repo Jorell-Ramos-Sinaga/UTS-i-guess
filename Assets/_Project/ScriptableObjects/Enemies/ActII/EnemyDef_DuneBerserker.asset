@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5cd410b278dc4f9fa85c169e863c1, type: 3}
+  m_Name: EnemyDef_DuneBerserker
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Enemies.EnemyDefinition
+  typeId: 12
+  displayName: Dune Berserker
+  category: 0
+  act: 2
+  roleSummary: Armored desert bruiser with Rage Armor HP; shifts to faster speed without armor priority when depleted.
+  prefab: {fileID: 5112702997467918566, guid: d43f32ba024d70e498b204c183c8bba5, type: 3}
+  leakDamage: 1
+  spawnGroupSizeRange: {x: 1, y: 2}
+  canBeSummonedByBoss: 1
+  statsAreTemporaryTbd: 1
+  temporaryMaxHealth: 70
+  temporaryDefense: 10
+  temporaryMoveSpeed: 2.2
+  tbdDesignNotes: Provisional Act II stats (TBD). Starts with 50 Rage Armor HP at 2.2 speed; shifts to 3.8 speed when Rage Armor breaks.
+  plannedAbilities: 256
+  plannedMaxPhaseThroughPerJourney: 0
+  phaseThroughRechargeCooldown: 0
+  splitChildCount: 3
+  splitChildHealthRatio: 0.25
+  splitChildDamageRatio: 0.33333334
+  splitChildDefense: 0
+  tombHealAmount: 24
+  tombHealRadius: 4.5
+  tombHealCooldown: 5
+  bombDetectionRadius: 4.5
+  bombOffPathTowerDamage: 18
+  bombPathTowerDamage: 36
+  bombTriggerRange: 1.1
+  scorpionAttackRange: 4
+  scorpionAttackDamage: 6
+  scorpionAttackInterval: 1.6
+  rageArmorMaxHp: 50
+  berserkerEnragedMoveSpeed: 3.8
+  sandstormHazardPrefab: {fileID: 0}
+  sandstormSpawnCount: 3
+  buriedSummonCooldown: 18
+  buriedDuration: 4
+  buriedSummonCount: 4
+  crushingBoltCooldown: 6
+  crushingBoltRange: 5.5
+  crushingBoltDamage: 15
+  crushingBoltSlowMultiplier: 0.6
+  crushingBoltSlowDuration: 3
+  callOfTheTrunksCount: 2
+  callOfTheTrunksCooldown: 15
+  callOfTheTrunksMaxLiving: 4
+  callOfTheTrunksSpawnOffset: 1
+  rootEmergenceCount: 3
+  rootEmergenceDamage: 10
+  rootEmergenceDuration: 8
+  rootEmergenceMaxActive: 6

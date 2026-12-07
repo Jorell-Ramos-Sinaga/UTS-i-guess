@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ForestMap01_08
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: forest_map01_wave_08
+  displayName: Forest Map 01 - Wave 8 (TBD)
+  isPrototypeTbd: 1
+  notes: "Provisional Forest Map 01 Wave 8 (TBD): Dual-path heavy assault \u2014 3 Golems (SpawnB) concurrent with 3 Trunks (SpawnC), then sequential (1.5s) to 3 Wraiths (SpawnA) concurrent with 2 Golems (SpawnC). Total 11. NOT final campaign balance."
+  spawnGroups:
+  - groupLabel: Golem Group - SpawnB (Concurrent)
+    enemyType: 2
+    spawnId: 1
+    count: 3
+    spawnInterval: 0.85
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Trunk Group - SpawnC (Sequential)
+    enemyType: 4
+    spawnId: 2
+    count: 3
+    spawnInterval: 0.5
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 1.5
+  - groupLabel: Wraith Group - SpawnA (Concurrent)
+    enemyType: 3
+    spawnId: 0
+    count: 3
+    spawnInterval: 0.6
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0
+  - groupLabel: Golem Group - SpawnC
+    enemyType: 2
+    spawnId: 2
+    count: 2
+    spawnInterval: 0.85
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

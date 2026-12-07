@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec0f4596403ea54cb71391074e33734, type: 3}
+  m_Name: TowerDef_CrystalDrill
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Towers.TowerDefinition
+  towerId: crystal_drill_lv1
+  displayName: Crystal Drill Lv1
+  towerLevel: 1
+  prefab: {fileID: 5789782301902835321, guid: 8d6acb0dff2c5b542a0c75d84c827e86, type: 3}
+  costIsPrototypePlaceholder: 1
+  purchaseCost: 95
+  overridePrefabCombatStats: 0
+  attackDamage: 3
+  attackInterval: 1.5
+  attackRange: 3
+  projectileSpeed: 0
+  targetingPriority: 0
+  placementSurface: 1
+  endpointBufferCells: 1
+  isBarrackTower: 0
+  barrackSettings:
+    barrackMaxHp: 60
+    guardRadius: 4
+    maxActiveSoldiers: 3
+    initialSoldierCount: 1
+    soldierRegenInterval: 8
+    soldierPrefab: {fileID: 0}
+    soldierMaxHp: 20
+    soldierMeleeDamage: 3
+    soldierAttackInterval: 1.2
+    soldierMeleeRange: 1
+    soldierMoveSpeed: 3.5
+  isSandguardBastionTower: 0
+  sandguardSettings:
+    isProvisionalPrototype: 1
+    buildingMaxHp: 120
+    blockRadius: 0.75
+    sandBarrierCooldown: 4.5
+    sandBarrierDuration: 3
+    sandBarrierRadius: 2.2
+    sandBarrierDamage: 6
+    sandBarrierSlowFraction: 0.2
+    sandBarrierSlowDuration: 2
+    shiftingDunesUnlockLevel: 2
+    shiftingDunesPlusUnlockLevel: 4
+    shiftingDunesBaseRadius: 2.8
+    shiftingDunesPlusRadius: 3.8
+    shiftingDunesBaseDuration: 4.5
+    shiftingDunesPlusDuration: 6.5
+    shiftingDunesBaseSlowFraction: 0.3
+    shiftingDunesPlusSlowFraction: 0.45
+    maxSlowCapFraction: 0.5
+    buriedFortressUnlockLevel: 3
+    reinforcedFortressUnlockLevel: 5
+    protectionRadius: 4.5
+    protectionCooldown: 6
+    protectionDuration: 3.5
+    buriedFortressDamageReduction: 0.3
+    reinforcedFortressDamageReduction: 0.5
+  isCrystalDrillTower: 1
+  crystalDrillSettings:
+    isProvisionalPrototype: 1
+    buildingMaxHp: 100
+    blockRadius: 0.7
+    drillRange: 1.9
+    drillDamagePerHit: 3.5
+    drillAttackInterval: 0.25
+    drillSpinSpeedDegPerSec: 420
+    groundBreakerUnlockLevel: 2
+    groundBreakerPlusUnlockLevel: 4
+    groundBreakerHitsRequired: 5
+    groundBreakerWaveLength: 6
+    groundBreakerBaseWaveWidth: 1.4
+    groundBreakerPlusWaveWidth: 2.4
+    groundBreakerBaseDamage: 14
+    groundBreakerPlusDamage: 24
+    overdriveUnlockLevel: 3
+    overdrivePlusUnlockLevel: 5
+    overdriveHitsRequired: 8
+    overdriveAttackSpeedMultiplier: 1.75
+    overdriveBaseDuration: 3.5
+    overdrivePlusDuration: 6
+  upgradeTiers:
+  - targetLevel: 2
+    tierLabel: Lv2 - Ground Breaker (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 75
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 25
+    crystalDrillDamageBonus: 1
+    crystalDrillIntervalDelta: -0.02
+    crystalDrillRangeBonus: 0.15
+    unlocksGroundBreaker: 1
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+  - targetLevel: 3
+    tierLabel: Lv3 - Overdrive (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 105
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 30
+    crystalDrillDamageBonus: 1
+    crystalDrillIntervalDelta: -0.02
+    crystalDrillRangeBonus: 0.15
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 1
+    unlocksOverdrivePlus: 0
+  - targetLevel: 4
+    tierLabel: Lv4 - Ground Breaker+ (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 140
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 35
+    crystalDrillDamageBonus: 1.5
+    crystalDrillIntervalDelta: -0.02
+    crystalDrillRangeBonus: 0.2
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 1
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+  - targetLevel: 5
+    tierLabel: Lv5 - Overdrive+ (TBD)
+    isProvisionalPrototype: 1
+    upgradeCost: 180
+    attackDamageBonus: 0
+    attackIntervalDelta: 0
+    attackRangeBonus: 0
+    barrackMaxHpBonus: 0
+    maxActiveSoldiersBonus: 0
+    guardRadiusBonus: 0
+    soldierRegenIntervalDelta: 0
+    soldierMaxHpBonus: 0
+    soldierMeleeDamageBonus: 0
+    soldierAttackIntervalDelta: 0
+    unlocksCannonBlast: 0
+    unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 50
+    crystalDrillDamageBonus: 2
+    crystalDrillIntervalDelta: -0.02
+    crystalDrillRangeBonus: 0.2
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 1
+  cannonBlastConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    blastRadius: 2.2
+    initialAoEDamageMultiplier: 0.5
+    skillUpgradeCost: 80
+    upgradedAoEDamageMultiplier: 1
+  archerEnhancementConfig:
+    isProvisionalPrototype: 1
+    enabledOnTower: 0
+    unlockLevel: 3
+    skillMode: 2
+    skillUpgradeCost: 60
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
+    baseExtraTargets: 1
+    upgradedExtraTargets: 2
+    baseSecondaryDamageMultiplier: 0.5
+    upgradedSecondaryDamageMultiplier: 0.75
+    secondarySearchRadius: 2.5
+  notes: "PROVISIONAL PROTOTYPE (TBD) \u2014 Act II Path Tower: Crystal Drill. Base Rotary Drill (short 1.9u range, 3.5 dmg, 0.25s fast interval), Lv2/4 Ground Breaker / Ground Breaker+ (5-hit line wave along Path with upgraded width & dmg), Lv3/5 Overdrive / Overdrive+ (8-hit temporary 1.75x speed burst with extended duration)."

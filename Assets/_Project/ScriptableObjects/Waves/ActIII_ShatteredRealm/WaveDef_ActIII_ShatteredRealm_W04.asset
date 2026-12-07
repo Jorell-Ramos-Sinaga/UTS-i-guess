@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabffd084458134aac1a7a7de71178d, type: 3}
+  m_Name: WaveDef_ActIII_ShatteredRealm_W04
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Waves.WaveDefinition
+  waveId: act3_shattered_w04
+  displayName: W04 - Rift Blinkers (TBD)
+  isPrototypeTbd: 1
+  notes: "Provisional Act III Shattered Realm wave 04 (TBD \u2014 Inspector-editable)."
+  spawnGroups:
+  - groupLabel: 
+    enemyType: 17
+    spawnId: 0
+    count: 2
+    spawnInterval: 1.3
+    spawnConcurrentlyWithNextGroup: 1
+    delayBeforeNextGroup: 0.5
+  - groupLabel: 
+    enemyType: 17
+    spawnId: 2
+    count: 2
+    spawnInterval: 1.3
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0.8
+  - groupLabel: 
+    enemyType: 15
+    spawnId: 1
+    count: 4
+    spawnInterval: 0.8
+    spawnConcurrentlyWithNextGroup: 0
+    delayBeforeNextGroup: 0

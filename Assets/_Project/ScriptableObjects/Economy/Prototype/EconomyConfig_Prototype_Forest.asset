@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 349925b4285bb524496d91ab4d4d4e53, type: 3}
+  m_Name: EconomyConfig_Prototype_Forest
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Economy.LevelEconomyConfig
+  configId: proto_forest_economy
+  displayName: "Prototype Forest Economy (PROTOTYPE PLACEHOLDER \u2014 NOT FINAL BALANCE)"
+  valuesAreTbd: 1
+  tbdNotes: 'PROVISIONAL ACT I BALANCE (TBD): Starting=100, Slime=5, Goblin=8, Golem=15, Wraith=12, Trunk=10, ForestGuardian=60, Waves 1-2 Clear=25, escalating Waves 3-10 Clear=(30,30,35,35,40,45,50,60). NOT final GDD balance.'
+  startingCoins: 100
+  defaultEnemyKillReward: 0
+  enemyKillRewardOverrides:
+  - enemyType: 0
+    coins: 5
+  - enemyType: 1
+    coins: 8
+  - enemyType: 2
+    coins: 15
+  - enemyType: 3
+    coins: 12
+  - enemyType: 4
+    coins: 10
+  - enemyType: 5
+    coins: 60
+  defaultWaveClearReward: 25
+  waveClearRewardOverrides:
+  - waveIndex: 2
+    coins: 30
+  - waveIndex: 3
+    coins: 30
+  - waveIndex: 4
+    coins: 35
+  - waveIndex: 5
+    coins: 35
+  - waveIndex: 6
+    coins: 40
+  - waveIndex: 7
+    coins: 45
+  - waveIndex: 8
+    coins: 50
+  - waveIndex: 9
+    coins: 60
