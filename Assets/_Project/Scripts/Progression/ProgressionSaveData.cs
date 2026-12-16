@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace Crystalforge.Gameplay.Progression
 {
+    public enum EndlessModeId
+    {
+        Endless1_Forest = 1,
+        Endless2_Desert = 2,
+        Endless3_Ice = 3,
+        Endless4_Combined = 4
+    }
+
     public enum GearPurchaseCategory
     {
         TowerUnlock = 0,
@@ -92,6 +100,26 @@ namespace Crystalforge.Gameplay.Progression
         }
     }
 
+    public readonly struct LevelDefeatReductionResult
+    {
+        public string LevelId { get; }
+        public int DefeatCountAfter { get; }
+        public int AppliedReductionTier { get; }
+        public float AppliedReductionFraction { get; }
+
+        public LevelDefeatReductionResult(
+            string levelId,
+            int defeatCountAfter,
+            int appliedReductionTier,
+            float appliedReductionFraction)
+        {
+            LevelId = levelId;
+            DefeatCountAfter = defeatCountAfter;
+            AppliedReductionTier = appliedReductionTier;
+            AppliedReductionFraction = appliedReductionFraction;
+        }
+    }
+
     [Serializable]
     public class LevelProgressRecord
     {
@@ -105,6 +133,9 @@ namespace Crystalforge.Gameplay.Progression
         public int bestRemainingHp;
         public int claimedStarMask;
         public int totalGearClaimed;
+        public int defeatCount;
+        public int appliedDefeatReductionTier;
+        public float appliedDefeatReductionFraction;
 
         public bool IsStarTierClaimed(int starTier)
         {
@@ -123,6 +154,17 @@ namespace Crystalforge.Gameplay.Progression
     {
         public string towerId;
         public int masteryTier;
+    }
+
+    [Serializable]
+    public class EndlessModeProgressRecord
+    {
+        public int endlessModeId;
+        public int bestWaveReached;
+        public int runsPlayed;
+        public int defeatCount;
+        public int appliedDefeatReductionTier;
+        public float appliedDefeatReductionFraction;
     }
 
     /// <summary>
@@ -145,6 +187,7 @@ namespace Crystalforge.Gameplay.Progression
         public List<LevelProgressRecord> levels = new List<LevelProgressRecord>();
         public List<string> unlockedTowerIds = new List<string>();
         public List<TowerMasteryRecord> towerMasteries = new List<TowerMasteryRecord>();
+        public List<EndlessModeProgressRecord> endlessModes = new List<EndlessModeProgressRecord>();
 
         public int maxHpBaseTier;
         public int startingCoinsTier;
@@ -167,6 +210,7 @@ namespace Crystalforge.Gameplay.Progression
                 levels = new List<LevelProgressRecord>(),
                 unlockedTowerIds = new List<string>(),
                 towerMasteries = new List<TowerMasteryRecord>(),
+                endlessModes = new List<EndlessModeProgressRecord>(),
                 maxHpBaseTier = 0,
                 startingCoinsTier = 0,
                 globalRangeTier = 0
@@ -261,6 +305,39 @@ namespace Crystalforge.Gameplay.Progression
                 total += Mathf.Clamp(levels[i].bestStars, 0, 3);
             }
             return total;
+        }
+
+        public EndlessModeProgressRecord GetOrCreateEndlessRecord(EndlessModeId modeId)
+        {
+            if (endlessModes == null) endlessModes = new List<EndlessModeProgressRecord>();
+            int id = (int)modeId;
+            for (int i = 0; i < endlessModes.Count; i++)
+            {
+                if (endlessModes[i].endlessModeId == id) return endlessModes[i];
+            }
+
+            var created = new EndlessModeProgressRecord
+            {
+                endlessModeId = id,
+                bestWaveReached = 0,
+                runsPlayed = 0,
+                defeatCount = 0,
+                appliedDefeatReductionTier = 0,
+                appliedDefeatReductionFraction = 0f
+            };
+            endlessModes.Add(created);
+            return created;
+        }
+
+        public EndlessModeProgressRecord FindEndlessRecord(EndlessModeId modeId)
+        {
+            if (endlessModes == null) return null;
+            int id = (int)modeId;
+            for (int i = 0; i < endlessModes.Count; i++)
+            {
+                if (endlessModes[i].endlessModeId == id) return endlessModes[i];
+            }
+            return null;
         }
     }
 }

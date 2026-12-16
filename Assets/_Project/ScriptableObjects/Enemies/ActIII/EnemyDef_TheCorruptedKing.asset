@@ -21,9 +21,10 @@ MonoBehaviour:
   leakDamage: 7
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 0
+  spawnWeightCost: 24
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 800
-  temporaryDefense: 25
+  temporaryMaxHealth: 850
+  temporaryDefense: 30
   temporaryMoveSpeed: 1.1
   tbdDesignNotes: 'PROVISIONAL FINAL BOSS (TBD): HP=800, DEF=25, Shield=180, Speed=1.1, Leak=7. Thresholds at 70%/40%/15% (summon 5-10 from spawn + regen Shield), ally support >4 near, Melee>=30% / Ranged<30%.'
   plannedAbilities: 131072

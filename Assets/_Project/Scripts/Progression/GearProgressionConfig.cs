@@ -63,6 +63,12 @@ namespace Crystalforge.Gameplay.Progression
         [Header("Global Starting Range Bonus % Tiers (0..4 -> +0%, +4%, +7%, +10%, +12%)")]
         [SerializeField] private float[] globalRangeBonusPercents = { 0f, 4f, 7f, 10f, 12f };
 
+        [Header("3-Weight Defeat Level Reduction (Subtle / Non-Drastic — Inspector-Editable)")]
+        [Tooltip("Three subtle wave-weight reduction tiers applied progressively when a player loses a level (e.g., 5%, 8%, 12%).")]
+        [SerializeField] private float[] defeatWeightReductionTiers = { 0.05f, 0.08f, 0.12f };
+        [Tooltip("Minimum wave budget floor ratio so waves remain playable and never drop to 0.")]
+        [Range(0.50f, 1.0f)] [SerializeField] private float minWaveBudgetFloorRatio = 0.70f;
+
         [Header("Campaign Levels (9 Levels Across 3 Acts)")]
         [SerializeField] private List<CampaignLevelProgressionEntry> campaignLevels = new List<CampaignLevelProgressionEntry>();
 
@@ -93,6 +99,16 @@ namespace Crystalforge.Gameplay.Progression
         public IReadOnlyList<int> MaxHpBaseTiers => maxHpBaseTiers;
         public IReadOnlyList<int> StartingCoinsTiers => startingCoinsTiers;
         public IReadOnlyList<float> GlobalRangeBonusPercents => globalRangeBonusPercents;
+        public IReadOnlyList<float> DefeatWeightReductionTiers => defeatWeightReductionTiers;
+        public int DefeatReductionTierCount => defeatWeightReductionTiers != null ? defeatWeightReductionTiers.Length : 0;
+        public float MinWaveBudgetFloorRatio => Mathf.Clamp(minWaveBudgetFloorRatio, 0.50f, 1.0f);
+
+        public float GetDefeatWeightReductionForTier(int tier)
+        {
+            if (tier <= 0 || defeatWeightReductionTiers == null || defeatWeightReductionTiers.Length == 0) return 0f;
+            int idx = Mathf.Clamp(tier - 1, 0, defeatWeightReductionTiers.Length - 1);
+            return Mathf.Clamp(defeatWeightReductionTiers[idx], 0f, 0.35f);
+        }
         public IReadOnlyList<CampaignLevelProgressionEntry> CampaignLevels => campaignLevels;
         public IReadOnlyList<TowerUnlockProgressionEntry> TowerEntries => towerEntries;
 
@@ -213,6 +229,8 @@ namespace Crystalforge.Gameplay.Progression
             maxHpBaseTiers = new[] { 20, 24, 27, 30 };
             startingCoinsTiers = new[] { 150, 200, 250, 300, 350, 400 };
             globalRangeBonusPercents = new[] { 0f, 4f, 7f, 10f, 12f };
+            defeatWeightReductionTiers = new[] { 0.05f, 0.08f, 0.12f };
+            minWaveBudgetFloorRatio = 0.70f;
 
             campaignLevels = new List<CampaignLevelProgressionEntry>
             {

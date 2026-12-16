@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Crystalforge.Gameplay.Enemies;
 
 namespace Crystalforge.Gameplay.Progression
 {
@@ -68,6 +70,7 @@ namespace Crystalforge.Gameplay.Progression
 
         public static event Action<SaveSlotData> OnActiveSlotChanged;
         public static event Action<LevelVictoryRewardResult> OnLevelVictoryRecorded;
+        public static event Action<LevelDefeatReductionResult> OnLevelDefeatRecorded;
         public static event Action<GearPurchaseResult> OnGearUpgradePurchased;
 
         public static void SetConfig(GearProgressionConfig config)
@@ -234,6 +237,267 @@ namespace Crystalforge.Gameplay.Progression
 
             OnLevelVictoryRecorded?.Invoke(result);
             return result;
+        }
+
+        // ------------------------------------------------------------------
+        // 3-Weight Defeat Level Reduction (Subtle / Non-Drastic & Persisted)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Records a level defeat on the active save slot, advancing the level's 3-weight defeat reduction tier
+        /// (e.g., Tier 1 = -5%, Tier 2 = -8%, Tier 3 = -12%) without modifying stars or Gear totals,
+        /// and persists immediately.
+        /// </summary>
+        public static LevelDefeatReductionResult RecordLevelDefeat(string levelIdOrSceneName, bool persistImmediately = true)
+        {
+            GearProgressionConfig cfg = Config;
+            string resolvedId = levelIdOrSceneName;
+            if (cfg.TryResolveCampaignLevel(levelIdOrSceneName, out CampaignLevelProgressionEntry levelEntry))
+            {
+                resolvedId = levelEntry.levelId;
+            }
+
+            if (!HasActiveSlot || string.IsNullOrEmpty(resolvedId))
+            {
+                return new LevelDefeatReductionResult(resolvedId ?? string.Empty, 0, 0, 0f);
+            }
+
+            LevelProgressRecord record = activeSlot.GetOrCreateLevelRecord(resolvedId);
+            record.defeatCount = Mathf.Max(0, record.defeatCount) + 1;
+            int maxTier = Mathf.Max(1, cfg.DefeatReductionTierCount);
+            record.appliedDefeatReductionTier = Mathf.Clamp(record.defeatCount, 1, maxTier);
+            record.appliedDefeatReductionFraction = cfg.GetDefeatWeightReductionForTier(record.appliedDefeatReductionTier);
+
+            if (persistImmediately)
+            {
+                SaveActiveSlot();
+            }
+
+            var result = new LevelDefeatReductionResult(
+                resolvedId,
+                record.defeatCount,
+                record.appliedDefeatReductionTier,
+                record.appliedDefeatReductionFraction);
+
+            Debug.Log(
+                $"[GearProgressionService] Defeat recorded for '{resolvedId}': Defeats={record.defeatCount}, " +
+                $"ReductionTier={record.appliedDefeatReductionTier}/{maxTier} (-{record.appliedDefeatReductionFraction * 100f:0.#}%).");
+
+            OnLevelDefeatRecorded?.Invoke(result);
+            return result;
+        }
+
+        public static int GetLevelDefeatCount(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            return rec != null ? Mathf.Max(0, rec.defeatCount) : 0;
+        }
+
+        public static int GetLevelDefeatReductionTier(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            return rec != null ? Mathf.Max(0, rec.appliedDefeatReductionTier) : 0;
+        }
+
+        public static float GetLevelDefeatWeightReductionFraction(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            if (rec == null || rec.appliedDefeatReductionTier <= 0) return 0f;
+            float persisted = Mathf.Clamp(rec.appliedDefeatReductionFraction, 0f, 0.35f);
+            if (persisted > 0f) return persisted;
+            return Config.GetDefeatWeightReductionForTier(rec.appliedDefeatReductionTier);
+        }
+
+        private static LevelProgressRecord FindLevelRecordByIdOrScene(string levelIdOrSceneName)
+        {
+            if (!HasActiveSlot || string.IsNullOrEmpty(levelIdOrSceneName)) return null;
+            string resolvedId = levelIdOrSceneName;
+            if (Config.TryResolveCampaignLevel(levelIdOrSceneName, out CampaignLevelProgressionEntry entry))
+            {
+                resolvedId = entry.levelId;
+            }
+            return activeSlot.FindLevelRecord(resolvedId);
+        }
+
+        // ------------------------------------------------------------------
+        // 4 Endless Modes — Unlock Rules, Pools & Progress Persistence
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Evaluates the exact GDD/Task 38 Endless Mode unlock conditions:
+        /// - Endless 1 (Forest): Forest Level 3 (act1_map_03) cleared.
+        /// - Endless 2 (Desert): Desert Level 3 (act2_map_03) cleared.
+        /// - Endless 3 (Ice): Ice Level 3 (act3_map_03) cleared.
+        /// - Endless 4 (Combined): Ice Level 3 cleared AND every campaign level (all 9) has at least 2 stars.
+        /// </summary>
+        public static bool IsEndlessModeUnlocked(EndlessModeId modeId)
+        {
+            if (!HasActiveSlot) return false;
+
+            switch (modeId)
+            {
+                case EndlessModeId.Endless1_Forest:
+                    return IsLevelCompleted("act1_map_03");
+
+                case EndlessModeId.Endless2_Desert:
+                    return IsLevelCompleted("act2_map_03");
+
+                case EndlessModeId.Endless3_Ice:
+                    return IsLevelCompleted("act3_map_03");
+
+                case EndlessModeId.Endless4_Combined:
+                    if (!IsLevelCompleted("act3_map_03")) return false;
+                    var levels = Config.CampaignLevels;
+                    if (levels == null || levels.Count == 0) return false;
+                    for (int i = 0; i < levels.Count; i++)
+                    {
+                        LevelProgressRecord rec = activeSlot.FindLevelRecord(levels[i].levelId);
+                        if (rec == null || !rec.isCompleted || rec.bestStars < 2)
+                        {
+                            return false;
+                        }
+                    }
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+
+        public static string GetEndlessModeDisplayName(EndlessModeId modeId)
+        {
+            switch (modeId)
+            {
+                case EndlessModeId.Endless1_Forest: return "Endless 1 — Forest";
+                case EndlessModeId.Endless2_Desert: return "Endless 2 — Desert";
+                case EndlessModeId.Endless3_Ice: return "Endless 3 — Ice";
+                case EndlessModeId.Endless4_Combined: return "Endless 4 — All Realms";
+                default: return modeId.ToString();
+            }
+        }
+
+        public static string GetEndlessModeUnlockRequirementText(EndlessModeId modeId)
+        {
+            switch (modeId)
+            {
+                case EndlessModeId.Endless1_Forest: return "Clear Forest Level 3";
+                case EndlessModeId.Endless2_Desert: return "Clear Desert Level 3";
+                case EndlessModeId.Endless3_Ice: return "Clear Ice Level 3";
+                case EndlessModeId.Endless4_Combined: return "Clear Ice Level 3 + >= 2 Stars on all 9 levels";
+                default: return string.Empty;
+            }
+        }
+
+        public static int GetEndlessBestWave(EndlessModeId modeId)
+        {
+            if (!HasActiveSlot) return 0;
+            EndlessModeProgressRecord rec = activeSlot.FindEndlessRecord(modeId);
+            return rec != null ? Mathf.Max(0, rec.bestWaveReached) : 0;
+        }
+
+        public static float GetEndlessDefeatWeightReductionFraction(EndlessModeId modeId)
+        {
+            if (!HasActiveSlot) return 0f;
+            EndlessModeProgressRecord rec = activeSlot.FindEndlessRecord(modeId);
+            if (rec == null || rec.appliedDefeatReductionTier <= 0) return 0f;
+            return Mathf.Clamp(rec.appliedDefeatReductionFraction, 0f, 0.35f);
+        }
+
+        public static EndlessModeProgressRecord RecordEndlessRunResult(
+            EndlessModeId modeId,
+            int highestWaveReached,
+            bool endedInDefeat,
+            bool persistImmediately = true)
+        {
+            if (!HasActiveSlot) return null;
+
+            EndlessModeProgressRecord rec = activeSlot.GetOrCreateEndlessRecord(modeId);
+            rec.runsPlayed = Mathf.Max(0, rec.runsPlayed) + 1;
+            if (highestWaveReached > rec.bestWaveReached)
+            {
+                rec.bestWaveReached = highestWaveReached;
+            }
+
+            if (endedInDefeat)
+            {
+                rec.defeatCount = Mathf.Max(0, rec.defeatCount) + 1;
+                int maxTier = Mathf.Max(1, Config.DefeatReductionTierCount);
+                rec.appliedDefeatReductionTier = Mathf.Clamp(rec.defeatCount, 1, maxTier);
+                rec.appliedDefeatReductionFraction = Config.GetDefeatWeightReductionForTier(rec.appliedDefeatReductionTier);
+            }
+
+            if (persistImmediately)
+            {
+                SaveActiveSlot();
+            }
+
+            return rec;
+        }
+
+        public static List<EnemyTypeId> GetEndlessEnemyPool(EndlessModeId modeId)
+        {
+            var pool = new List<EnemyTypeId>();
+            bool includeForest = modeId == EndlessModeId.Endless1_Forest || modeId == EndlessModeId.Endless4_Combined;
+            bool includeDesert = modeId == EndlessModeId.Endless2_Desert || modeId == EndlessModeId.Endless4_Combined;
+            bool includeIce = modeId == EndlessModeId.Endless3_Ice || modeId == EndlessModeId.Endless4_Combined;
+
+            if (includeForest)
+            {
+                pool.Add(EnemyTypeId.Slime);
+                pool.Add(EnemyTypeId.Trunk);
+                pool.Add(EnemyTypeId.Goblin);
+                pool.Add(EnemyTypeId.Wraith);
+                pool.Add(EnemyTypeId.Golem);
+                pool.Add(EnemyTypeId.ForestGuardian);
+            }
+            if (includeDesert)
+            {
+                pool.Add(EnemyTypeId.SandSlime);
+                pool.Add(EnemyTypeId.SkeletonBomb);
+                pool.Add(EnemyTypeId.DuneScorpion);
+                pool.Add(EnemyTypeId.SandWraith);
+                pool.Add(EnemyTypeId.TombWarden);
+                pool.Add(EnemyTypeId.DuneBerserker);
+                pool.Add(EnemyTypeId.SandstoneGuardian);
+                pool.Add(EnemyTypeId.SandColossus);
+            }
+            if (includeIce)
+            {
+                pool.Add(EnemyTypeId.IceShard);
+                pool.Add(EnemyTypeId.IceSlime);
+                pool.Add(EnemyTypeId.IceSkeletonBomb);
+                pool.Add(EnemyTypeId.Afterimage);
+                pool.Add(EnemyTypeId.IceWraith);
+                pool.Add(EnemyTypeId.CrystalAnchor);
+                pool.Add(EnemyTypeId.IceWarden);
+                pool.Add(EnemyTypeId.IceGuardian);
+                pool.Add(EnemyTypeId.TheCorruptedKing);
+            }
+
+            return pool;
+        }
+
+        public static List<string> GetEndlessMapPool(EndlessModeId modeId)
+        {
+            var scenes = new List<string>();
+            var levels = Config.CampaignLevels;
+            if (levels == null) return scenes;
+
+            for (int i = 0; i < levels.Count; i++)
+            {
+                int act = levels[i].actIndex;
+                bool match =
+                    (modeId == EndlessModeId.Endless1_Forest && act == 1) ||
+                    (modeId == EndlessModeId.Endless2_Desert && act == 2) ||
+                    (modeId == EndlessModeId.Endless3_Ice && act == 3) ||
+                    (modeId == EndlessModeId.Endless4_Combined);
+                if (match && !string.IsNullOrEmpty(levels[i].sceneName))
+                {
+                    scenes.Add(levels[i].sceneName);
+                }
+            }
+
+            return scenes;
         }
 
         // ------------------------------------------------------------------

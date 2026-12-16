@@ -6,6 +6,7 @@ using Crystalforge.Gameplay.Base;
 using Crystalforge.Gameplay.Enemies;
 using Crystalforge.Gameplay.Level;
 using Crystalforge.Gameplay.Map;
+using Crystalforge.Gameplay.Progression;
 
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -57,7 +58,11 @@ namespace Crystalforge.Gameplay.Waves
         private readonly HashSet<int> completedWaveIndicesThisRun = new HashSet<int>();
         private Coroutine activeWaveCoroutine;
         private WaveDefinition activeWaveDefinition;
+        private IReadOnlyList<WaveSpawnGroup> activeWaveGroups;
+        private WeightedWaveGenerationResult lastGeneratedWaveResult;
         private PlayerBaseHealth subscribedBaseHealth;
+
+        public WeightedWaveGenerationResult LastGeneratedWaveResult => lastGeneratedWaveResult;
 
         public WaveSequenceDefinition WaveSequence => waveSequence;
         public EnemySpawner Spawner => enemySpawner;
@@ -200,7 +205,28 @@ namespace Crystalforge.Gameplay.Waves
             state = WaveManagerState.InProgress;
             isSpawningCurrentWave = true;
 
-            currentWaveExpectedCount = wave.TotalEnemyCount;
+            if (wave.UseWeightedPcg && enemySpawner != null && enemySpawner.Database != null)
+            {
+                float reduction = GearProgressionService.GetLevelDefeatWeightReductionFraction(gameObject.scene.name);
+                float floorRatio = GearProgressionService.Config.MinWaveBudgetFloorRatio;
+                lastGeneratedWaveResult = WeightedWaveGenerator.GenerateWaveGroups(
+                    enemySpawner.Database,
+                    wave.WaveWeightBudget,
+                    wave.AllowedEnemyTypes,
+                    wave.AllowedSpawnIds,
+                    reduction,
+                    wave.PcgSpawnInterval,
+                    floorRatio);
+                activeWaveGroups = lastGeneratedWaveResult.GeneratedGroups;
+                currentWaveExpectedCount = lastGeneratedWaveResult.TotalEnemyCount;
+            }
+            else
+            {
+                lastGeneratedWaveResult = null;
+                activeWaveGroups = wave.SpawnGroups;
+                currentWaveExpectedCount = wave.TotalEnemyCount;
+            }
+
             currentWaveSpawnedCount = 0;
             currentWaveResolvedCount = 0;
             currentWaveKilledCount = 0;
@@ -209,7 +235,8 @@ namespace Crystalforge.Gameplay.Waves
 
             UnsubscribeAllTrackedEnemies();
 
-            Debug.Log($"[WaveManager] Starting Wave {CurrentWaveNumber}/{TotalWaves}: {wave.DisplayName} ({wave.GroupCount} groups, {currentWaveExpectedCount} enemies).");
+            int groupCount = activeWaveGroups != null ? activeWaveGroups.Count : 0;
+            Debug.Log($"[WaveManager] Starting Wave {CurrentWaveNumber}/{TotalWaves}: {wave.DisplayName} ({groupCount} groups, {currentWaveExpectedCount} enemies).");
             OnWaveStarted?.Invoke(currentWaveIndex, wave);
 
             activeWaveCoroutine = StartCoroutine(RunWaveRoutine(wave, currentWaveIndex));
@@ -286,7 +313,7 @@ namespace Crystalforge.Gameplay.Waves
 
         private IEnumerator RunWaveRoutine(WaveDefinition wave, int waveIndex)
         {
-            IReadOnlyList<WaveSpawnGroup> groups = wave.SpawnGroups;
+            IReadOnlyList<WaveSpawnGroup> groups = activeWaveGroups ?? wave.SpawnGroups;
             activeGroupCoroutines.Clear();
             activeSpawningGroupCount = 0;
 

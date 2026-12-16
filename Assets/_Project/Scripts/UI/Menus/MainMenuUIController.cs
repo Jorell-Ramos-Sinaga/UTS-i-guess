@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Crystalforge.Gameplay;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Progression;
 
 namespace Crystalforge.Gameplay.UI
@@ -217,6 +218,32 @@ namespace Crystalforge.Gameplay.UI
         {
             EnsureActiveSaveSlot();
             return CampaignMapSelectionBuilder.BuildLevelNodes(unlockAllLevelsForTesting);
+        }
+
+        public List<EndlessModeNodeState> GetEndlessModeNodes()
+        {
+            EnsureActiveSaveSlot();
+            return CampaignMapSelectionBuilder.BuildEndlessModeNodes();
+        }
+
+        public bool TryLaunchEndlessMode(EndlessModeId modeId)
+        {
+            EnsureActiveSaveSlot();
+            if (!GearProgressionService.IsEndlessModeUnlocked(modeId))
+            {
+                lastMapSelectionFeedback = $"{GearProgressionService.GetEndlessModeDisplayName(modeId)} is locked ({GearProgressionService.GetEndlessModeUnlockRequirementText(modeId)}).";
+                return false;
+            }
+
+            if (!EndlessModeSessionController.StartSession(modeId))
+            {
+                return false;
+            }
+
+            string targetScene = EndlessModeSessionController.ActiveMapSceneName;
+            lastMapSelectionFeedback = $"Launching {GearProgressionService.GetEndlessModeDisplayName(modeId)}...";
+            Time.timeScale = 1f;
+            return LoadSceneByNameSafe(targetScene);
         }
 
         public bool TryClickLevelButton(string levelIdOrSceneName)
@@ -522,7 +549,7 @@ namespace Crystalforge.Gameplay.UI
                 mapScrollPosition,
                 alwaysShowHorizontal: true,
                 alwaysShowVertical: false,
-                GUILayout.Height(360f));
+                GUILayout.Height(330f));
 
             GUILayout.BeginHorizontal();
             for (int act = 1; act <= 3; act++)
@@ -531,13 +558,34 @@ namespace Crystalforge.Gameplay.UI
                 if (act < 3)
                 {
                     GUILayout.BeginVertical(GUILayout.Width(38f));
-                    GUILayout.Space(140f);
+                    GUILayout.Space(125f);
                     GUILayout.Label(" ══► ");
                     GUILayout.EndVertical();
                 }
             }
             GUILayout.EndHorizontal();
             GUILayout.EndScrollView();
+
+            GUILayout.Space(6f);
+
+            // Endless Modes (1–4) Compact Bar inside Map Selection
+            List<EndlessModeNodeState> endlessNodes = GetEndlessModeNodes();
+            GUILayout.BeginHorizontal("box");
+            for (int i = 0; i < endlessNodes.Count; i++)
+            {
+                EndlessModeNodeState em = endlessNodes[i];
+                GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                GUILayout.Label($"<b>{em.DisplayName}</b>");
+                GUILayout.Label(em.IsUnlocked ? $"Best Wave: {em.BestWaveReached}" : $"Locked: {em.UnlockRequirement}");
+                GUI.enabled = em.IsUnlocked;
+                if (GUILayout.Button(em.IsUnlocked ? "Play Endless" : "LOCKED", GUILayout.Height(24f)))
+                {
+                    TryLaunchEndlessMode(em.ModeId);
+                }
+                GUI.enabled = true;
+                GUILayout.EndVertical();
+            }
+            GUILayout.EndHorizontal();
 
             GUILayout.FlexibleSpace();
 

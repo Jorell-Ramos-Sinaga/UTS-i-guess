@@ -65,6 +65,8 @@ namespace Crystalforge.Gameplay.Level
         public int TotalWaves => waveManager != null ? waveManager.TotalWaves : 0;
         public bool HasRecordedVictoryReward { get; private set; }
         public LevelVictoryRewardResult LastVictoryReward { get; private set; }
+        public bool HasRecordedDefeatReduction { get; private set; }
+        public LevelDefeatReductionResult LastDefeatReduction { get; private set; }
 
         /// <summary>
         /// Fired whenever LevelState transitions. Parameters: (previousState, newState).
@@ -283,6 +285,13 @@ namespace Crystalforge.Gameplay.Level
             hasTriggeredTerminalState = true;
             LevelState previous = state;
             state = LevelState.Defeated;
+
+            HasRecordedDefeatReduction = false;
+            if (GearProgressionService.HasActiveSlot)
+            {
+                LastDefeatReduction = GearProgressionService.RecordLevelDefeat(gameObject.scene.name);
+                HasRecordedDefeatReduction = true;
+            }
 
             Debug.Log("[LevelCompletionController] LEVEL DEFEATED (Base reached 0 HP).");
             OnStateChanged?.Invoke(previous, state);

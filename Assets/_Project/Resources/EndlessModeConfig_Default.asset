@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26238b3ff0e19f54697cbc83b2f1276b, type: 3}
+  m_Name: EndlessModeConfig_Default
+  m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Endless.EndlessModeConfig
+  isPrototypeTbd: 0
+  baseWaveWeight: 18
+  weightIncreasePerWave: 5
+  reliefDipEveryNWaves: 4
+  reliefDipMultiplier: 0.78
+  minBranchCount: 1
+  maxBranchCount: 4
+  branchWeightBonusPerExtraBranch: 0.25
+  mapRotationEveryNWaves: 3

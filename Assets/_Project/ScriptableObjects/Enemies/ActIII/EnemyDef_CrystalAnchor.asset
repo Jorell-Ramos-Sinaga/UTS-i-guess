@@ -21,6 +21,7 @@ MonoBehaviour:
   leakDamage: 1
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 1
+  spawnWeightCost: 4
   statsAreTemporaryTbd: 1
   temporaryMaxHealth: 100
   temporaryDefense: 15

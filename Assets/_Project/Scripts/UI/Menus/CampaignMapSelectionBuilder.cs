@@ -172,5 +172,60 @@ namespace Crystalforge.Gameplay.UI
                 default: return "☆☆☆ (0/3)";
             }
         }
+
+        public static List<EndlessModeNodeState> BuildEndlessModeNodes()
+        {
+            var modes = new[]
+            {
+                EndlessModeId.Endless1_Forest,
+                EndlessModeId.Endless2_Desert,
+                EndlessModeId.Endless3_Ice,
+                EndlessModeId.Endless4_Combined
+            };
+
+            var list = new List<EndlessModeNodeState>(modes.Length);
+            for (int i = 0; i < modes.Length; i++)
+            {
+                EndlessModeId m = modes[i];
+                bool unlocked = GearProgressionService.IsEndlessModeUnlocked(m);
+                int bestWave = GearProgressionService.GetEndlessBestWave(m);
+                var mapPool = GearProgressionService.GetEndlessMapPool(m);
+                string firstScene = mapPool.Count > 0 ? mapPool[0] : string.Empty;
+                list.Add(new EndlessModeNodeState(
+                    m,
+                    GearProgressionService.GetEndlessModeDisplayName(m),
+                    GearProgressionService.GetEndlessModeUnlockRequirementText(m),
+                    unlocked,
+                    bestWave,
+                    firstScene));
+            }
+            return list;
+        }
+    }
+
+    public readonly struct EndlessModeNodeState
+    {
+        public EndlessModeId ModeId { get; }
+        public string DisplayName { get; }
+        public string UnlockRequirement { get; }
+        public bool IsUnlocked { get; }
+        public int BestWaveReached { get; }
+        public string StartingSceneName { get; }
+
+        public EndlessModeNodeState(
+            EndlessModeId modeId,
+            string displayName,
+            string unlockRequirement,
+            bool isUnlocked,
+            int bestWaveReached,
+            string startingSceneName)
+        {
+            ModeId = modeId;
+            DisplayName = displayName;
+            UnlockRequirement = unlockRequirement;
+            IsUnlocked = isUnlocked;
+            BestWaveReached = bestWaveReached;
+            StartingSceneName = startingSceneName;
+        }
     }
 }

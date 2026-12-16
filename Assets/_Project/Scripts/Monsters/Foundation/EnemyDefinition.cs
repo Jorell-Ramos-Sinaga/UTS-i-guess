@@ -30,6 +30,11 @@ namespace Crystalforge.Gameplay.Enemies
         [Tooltip("True if this enemy can be summoned by a Boss (e.g., Trunk by Forest Guardian).")]
         [SerializeField] private bool canBeSummonedByBoss = false;
 
+        [Header("Weighted Wave PCG (Provisional / Inspector-Editable)")]
+        [Tooltip("Weight cost of spawning 1 unit of this enemy inside a weighted PCG wave budget (e.g., Slime=1, Goblin=2, Golem=5).")]
+        [Min(1)]
+        [SerializeField] private int spawnWeightCost = 1;
+
         [Header("Temporary Prototype Stats (TBD — Not Finalized in GDD)")]
         [Tooltip("Indicates that numeric HP, DEF, and Speed below are temporary prototype placeholders pending GDD finalization.")]
         [SerializeField] private bool statsAreTemporaryTbd = true;
@@ -289,5 +294,11 @@ namespace Crystalforge.Gameplay.Enemies
         public int RootEmergenceMaxActive => Mathf.Max(1, rootEmergenceMaxActive);
         public bool IsBoss => category == EnemyCategory.Boss;
         public bool HasPlannedAbilities => plannedAbilities != EnemyPlannedAbility.None;
+        public int SpawnWeightCost => Mathf.Max(1, spawnWeightCost);
+
+        public void SetSpawnWeightCost(int weight)
+        {
+            spawnWeightCost = Mathf.Max(1, weight);
+        }
     }
 }

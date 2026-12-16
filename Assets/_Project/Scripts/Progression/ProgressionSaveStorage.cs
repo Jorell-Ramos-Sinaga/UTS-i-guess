@@ -111,6 +111,7 @@ namespace Crystalforge.Gameplay.Progression
                 if (loaded.levels == null) loaded.levels = new System.Collections.Generic.List<LevelProgressRecord>();
                 if (loaded.unlockedTowerIds == null) loaded.unlockedTowerIds = new System.Collections.Generic.List<string>();
                 if (loaded.towerMasteries == null) loaded.towerMasteries = new System.Collections.Generic.List<TowerMasteryRecord>();
+                if (loaded.endlessModes == null) loaded.endlessModes = new System.Collections.Generic.List<EndlessModeProgressRecord>();
                 return loaded;
             }
             catch (Exception ex)
