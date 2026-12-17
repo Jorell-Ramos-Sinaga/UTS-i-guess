@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 3
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 65
+  temporaryMaxHealth: 82
   temporaryDefense: 10
-  temporaryMoveSpeed: 3.2
+  temporaryMoveSpeed: 3.3
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): HP=65, DEF=10, Speed=3.2. Untargetable pre-blink; blinks 4.5u forward after 2.5s (once per run) then targetable.'
   plannedAbilities: 4096
   plannedMaxPhaseThroughPerJourney: 0

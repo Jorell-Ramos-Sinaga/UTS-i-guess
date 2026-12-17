@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 1
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 32
+  temporaryMaxHealth: 38
   temporaryDefense: 0
-  temporaryMoveSpeed: 4
+  temporaryMoveSpeed: 4.1
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Intro swarm 2-6, low HP (32), 0 DEF, medium-high speed (4.0), no special ability.'
   plannedAbilities: 0
   plannedMaxPhaseThroughPerJourney: 0

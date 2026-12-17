@@ -18,10 +18,10 @@ MonoBehaviour:
   prefab: {fileID: 1237610011958228051, guid: 3ee0aa0ecc58fdc4b8e3aa5eab648acc, type: 3}
   costIsPrototypePlaceholder: 1
   purchaseCost: 50
-  overridePrefabCombatStats: 0
-  attackDamage: 3
-  attackInterval: 1.5
-  attackRange: 7
+  overridePrefabCombatStats: 1
+  attackDamage: 9
+  attackInterval: 0.8
+  attackRange: 9
   projectileSpeed: 16
   targetingPriority: 0
   placementSurface: 0

@@ -399,6 +399,7 @@ namespace Crystalforge.Gameplay.Map
 
                 if (Application.isPlaying)
                 {
+                    child.gameObject.SetActive(false);
                     Destroy(child.gameObject);
                 }
                 else

@@ -7,39 +7,51 @@ namespace Crystalforge.Gameplay.Towers
     public struct PedestalAuditReport
     {
         public int TotalPedestals;
+        public int MaxAllowedPedestals;
         public int PathOverlapErrors;
+        public int NotPathAdjacentErrors;
         public int EndpointTooCloseErrors;
         public int PropOverlapErrors;
         public int TooClosePairErrors;
         public float MinEndpointDistance;
         public float MinPairwiseDistance;
 
-        public int TotalErrors => PathOverlapErrors + EndpointTooCloseErrors + PropOverlapErrors + TooClosePairErrors;
-        public bool IsClean => TotalErrors == 0 && TotalPedestals <= PedestalPlacementUtility.MaxPedestalsPerLevel;
+        public int EffectiveMaxAllowed => MaxAllowedPedestals > 0 ? MaxAllowedPedestals : PedestalPlacementUtility.MaxPedestalsPerLevel;
+        public int TotalErrors => PathOverlapErrors + NotPathAdjacentErrors + EndpointTooCloseErrors + PropOverlapErrors + TooClosePairErrors;
+        public bool IsClean => TotalErrors == 0 && TotalPedestals <= EffectiveMaxAllowed;
     }
 
     /// <summary>
     /// Shared strict pedestal placement validator and farthest-point distributor.
-    /// Guarantees ZERO placement errors (no road mesh overlap, no path cell overlap,
-    /// strict clearance from all Spawns & Crystal Base, max 8 per level, and zero prop overlap).
-    /// Used both at Edit-time across all 9 maps and at Runtime by the F1 AI Debug menu.
+    /// Guarantees ZERO placement errors:
+    /// - Strictly path-adjacent (<= 1.35 grid cells from active road edge & live path segments; never stranded in open terrain)
+    /// - Zero road mesh or path cell overlap (ignoring inactive/pending-destroy road meshes)
+    /// - Strict clearance (>= 3.85 cells) from all Spawns & Crystal Base
+    /// - Inter-pedestal spacing, Campaign max 8 / Endless scalable 5..12, and zero prop overlap.
     /// </summary>
     public static class PedestalPlacementUtility
     {
         public const int MaxPedestalsPerLevel = 8;
+        public const int MaxPedestalsEndless = 12;
+        public const int MinPedestalsEndless = 5;
         public const float DefaultMinEndpointCells = 3.85f;
         public const float DefaultMinPairwiseCells = 3.20f;
-        public const float RoadMeshClearancePadding = 1.45f;
-        public const float PropClearanceRadius = 2.25f;
+        public const float MaxPathAdjacencyCells = 1.35f;
+        public const float RoadMeshClearancePadding = 1.20f;
+        public const float PropClearanceRadius = 2.65f;
 
+        /// <summary>
+        /// Collects world bounds of ONLY active, enabled road meshes under PlaceholderPathGeometrySync
+        /// so pending-Destroy road meshes from a previous PCG arena never contaminate adjacency or overlap checks.
+        /// </summary>
         public static List<Bounds> CollectRoadMeshBounds(PlaceholderPathGeometrySync sync)
         {
             var list = new List<Bounds>(32);
             if (sync == null) return list;
-            MeshRenderer[] mrs = sync.GetComponentsInChildren<MeshRenderer>(true);
+            MeshRenderer[] mrs = sync.GetComponentsInChildren<MeshRenderer>(false);
             for (int i = 0; i < mrs.Length; i++)
             {
-                if (mrs[i] != null && mrs[i].enabled)
+                if (mrs[i] != null && mrs[i].enabled && mrs[i].gameObject.activeInHierarchy)
                 {
                     list.Add(mrs[i].bounds);
                 }
@@ -53,7 +65,6 @@ namespace Crystalforge.Gameplay.Towers
             if (topo != null)
             {
                 topo.CollectProtectedEndpointWorldPositions(endpoints);
-                // Fallback direct waypoint inspection when called in Edit Mode before routes resolve
                 if (endpoints.Count == 0)
                 {
                     ArenaPath[] routes = { topo.SpawnARoute, topo.SpawnBRoute, topo.SpawnCRoute, topo.SpawnDRoute };
@@ -91,17 +102,74 @@ namespace Crystalforge.Gameplay.Towers
 
         public static bool IsNearAnyRoadEdge(Vector3 worldPos, List<Bounds> roadBounds, float maxReach)
         {
+            float maxSqr = maxReach * maxReach;
             for (int i = 0; i < roadBounds.Count; i++)
             {
                 Bounds b = roadBounds[i];
                 float dx = Mathf.Max(b.min.x - worldPos.x, 0f, worldPos.x - b.max.x);
                 float dz = Mathf.Max(b.min.z - worldPos.z, 0f, worldPos.z - b.max.z);
-                if ((dx * dx + dz * dz) <= maxReach * maxReach)
+                if ((dx * dx + dz * dz) <= maxSqr)
                 {
                     return true;
                 }
             }
             return false;
+        }
+
+        public static bool IsNearActiveRouteSegment(Vector3 worldPos, MapPathTopology topo, float maxCenterlineDist)
+        {
+            if (topo == null) return true;
+            var routes = topo.GetAllRoutes();
+            if (routes == null || routes.Count == 0) return true;
+
+            float maxSqr = maxCenterlineDist * maxCenterlineDist;
+            Vector2 p2 = new Vector2(worldPos.x, worldPos.z);
+
+            for (int r = 0; r < routes.Count; r++)
+            {
+                var route = routes[r];
+                if (route == null) continue;
+                var pts = route.GetWaypointPositions();
+                if (pts == null || pts.Count < 2) continue;
+
+                for (int i = 0; i < pts.Count - 1; i++)
+                {
+                    Vector2 a2 = new Vector2(pts[i].x, pts[i].z);
+                    Vector2 b2 = new Vector2(pts[i + 1].x, pts[i + 1].z);
+                    Vector2 ab = b2 - a2;
+                    float lenSq = ab.sqrMagnitude;
+                    float distSq;
+                    if (lenSq < 0.0001f)
+                    {
+                        distSq = (p2 - a2).sqrMagnitude;
+                    }
+                    else
+                    {
+                        float t = Mathf.Clamp01(Vector2.Dot(p2 - a2, ab) / lenSq);
+                        Vector2 proj = a2 + ab * t;
+                        distSq = (p2 - proj).sqrMagnitude;
+                    }
+
+                    if (distSq <= maxSqr) return true;
+                }
+            }
+            return false;
+        }
+
+        public static bool IsStrictlyPathAdjacent(
+            Vector3 worldPos,
+            float cellSize,
+            List<Bounds> roadBounds,
+            MapPathTopology topo,
+            float maxAdjacencyCells = MaxPathAdjacencyCells)
+        {
+            float maxEdgeDist = cellSize * Mathf.Max(0.85f, maxAdjacencyCells);
+            bool nearRoad = roadBounds == null || roadBounds.Count == 0 || IsNearAnyRoadEdge(worldPos, roadBounds, maxEdgeDist);
+            if (!nearRoad) return false;
+
+            // Road half-width on widened 2x paths is ~0.85 * cellSize; centerline max = roadHalfWidth + maxEdgeDist
+            float maxRouteDist = cellSize * (0.86f + Mathf.Max(0.85f, maxAdjacencyCells));
+            return IsNearActiveRouteSegment(worldPos, topo, maxRouteDist);
         }
 
         public static bool IsTooCloseToEndpoints(Vector3 worldPos, List<Vector3> endpoints, float minDistance)
@@ -117,8 +185,9 @@ namespace Crystalforge.Gameplay.Towers
         }
 
         /// <summary>
-        /// Computes up to maxCount evenly distributed, strictly valid pedestal grid coordinates
+        /// Computes up to maxCount evenly distributed, strictly path-adjacent pedestal grid coordinates
         /// using Farthest-Point Sampling with zero road-mesh overlap and strict Spawn/Base clearance.
+        /// Supports up to MaxPedestalsEndless (12) for Endless Mode and defaults to MaxPedestalsPerLevel (8) for Campaign.
         /// </summary>
         public static List<Vector2Int> ComputeValidEvenPedestalCoordinates(
             ArenaGrid grid,
@@ -129,7 +198,8 @@ namespace Crystalforge.Gameplay.Towers
             float minPairwiseCells = DefaultMinPairwiseCells,
             int seedOffset = 0)
         {
-            var chosen = new List<Vector2Int>(maxCount);
+            int cap = Mathf.Clamp(maxCount, 1, MaxPedestalsEndless);
+            var chosen = new List<Vector2Int>(cap);
             if (grid == null) return chosen;
 
             grid.EnsureInitialized();
@@ -139,10 +209,11 @@ namespace Crystalforge.Gameplay.Towers
 
             var roadBounds = CollectRoadMeshBounds(sync);
             var endpoints = CollectProtectedEndpoints(topo, grid);
-            var validCandidates = new List<Vector2Int>(128);
+            var validCandidates = new List<Vector2Int>(160);
 
-            // Search all Buildable cells that sit cleanly OUTSIDE road mesh bounds (zero overlap!)
-            // yet within tactical reach of a road edge (1.45..4.2 units from road border)
+            // Strict pass: Buildable cells cleanly OUTSIDE active road mesh bounds (zero overlap!)
+            // AND strictly path-adjacent (<= 1.35 grid cells from active road edge AND live route polyline)
+            // AND strictly clear of every Spawn & Crystal Base (>= minEndpointCells).
             for (int x = 1; x < grid.Width - 1; x++)
             {
                 for (int y = 1; y < grid.Height - 1; y++)
@@ -153,7 +224,7 @@ namespace Crystalforge.Gameplay.Towers
 
                     Vector3 wp = grid.GridToWorldCenter(c);
                     if (OverlapsRoadMesh(wp, roadBounds, RoadMeshClearancePadding)) continue;
-                    if (!IsNearAnyRoadEdge(wp, roadBounds, cs * 1.85f)) continue;
+                    if (!IsStrictlyPathAdjacent(wp, cs, roadBounds, topo, MaxPathAdjacencyCells)) continue;
                     if (IsTooCloseToEndpoints(wp, endpoints, minEpDist)) continue;
 
                     validCandidates.Add(c);
@@ -162,12 +233,33 @@ namespace Crystalforge.Gameplay.Towers
 
             if (validCandidates.Count == 0) return chosen;
 
-            var chosenWorld = new List<Vector3>(maxCount);
+            var chosenWorld = new List<Vector3>(cap);
             int seedIdx = ((seedOffset % validCandidates.Count) + validCandidates.Count) % validCandidates.Count;
             chosen.Add(validCandidates[seedIdx]);
             chosenWorld.Add(grid.GridToWorldCenter(validCandidates[seedIdx]));
 
-            int cap = Mathf.Clamp(maxCount, 1, MaxPedestalsPerLevel);
+            // Pass 1: Farthest-point sampling with preferred pairwise separation
+            FillFarthestCandidates(grid, validCandidates, chosen, chosenWorld, cap, minPairDist);
+
+            // Pass 2 (high-count Endless stages like 10..12 pedestals): allow slightly tighter clean pairwise spacing (>= 2.15 cells)
+            // while keeping 100% of strict path-adjacency, zero road overlap, and Spawn/Base clearance rules intact.
+            if (chosen.Count < cap)
+            {
+                float relaxedPairDist = cs * Mathf.Max(2.15f, Mathf.Min(minPairwiseCells * 0.72f, 2.45f));
+                FillFarthestCandidates(grid, validCandidates, chosen, chosenWorld, cap, relaxedPairDist);
+            }
+
+            return chosen;
+        }
+
+        private static void FillFarthestCandidates(
+            ArenaGrid grid,
+            List<Vector2Int> validCandidates,
+            List<Vector2Int> chosen,
+            List<Vector3> chosenWorld,
+            int cap,
+            float minPairDist)
+        {
             while (chosen.Count < cap)
             {
                 int bestIdx = -1;
@@ -197,13 +289,11 @@ namespace Crystalforge.Gameplay.Towers
                 chosen.Add(validCandidates[bestIdx]);
                 chosenWorld.Add(grid.GridToWorldCenter(validCandidates[bestIdx]));
             }
-
-            return chosen;
         }
 
         /// <summary>
         /// Relocates existing unoccupied TowerPedestalSlot objects cleanly onto strictly valid, evenly distributed coordinates
-        /// (max 8) and clears any conflicting decor props so there are ZERO placement errors.
+        /// (max 8 for Campaign) and clears any conflicting decor props so there are ZERO placement errors.
         /// </summary>
         public static int RedistributeExistingPedestalsCleanly(
             ArenaGrid grid,
@@ -212,18 +302,49 @@ namespace Crystalforge.Gameplay.Towers
             float minEndpointCells = DefaultMinEndpointCells,
             int seedOffset = 0)
         {
+            return RedistributeOrSpawnPedestalsCleanly(
+                grid,
+                topo,
+                sync,
+                MaxPedestalsPerLevel,
+                allowCloneAdditionalSlots: false,
+                minEndpointCells: minEndpointCells,
+                minPairwiseCells: DefaultMinPairwiseCells,
+                seedOffset: seedOffset);
+        }
+
+        /// <summary>
+        /// Distributes up to targetMaxCount strictly path-adjacent pedestals (supporting 5..12 in Endless Mode).
+        /// When allowCloneAdditionalSlots is true and the scene has fewer slots than targetMaxCount, clones an existing
+        /// TowerPedestalSlot template cleanly; excess slots beyond targetMaxCount are disabled cleanly.
+        /// </summary>
+        public static int RedistributeOrSpawnPedestalsCleanly(
+            ArenaGrid grid,
+            MapPathTopology topo,
+            PlaceholderPathGeometrySync sync,
+            int targetMaxCount,
+            bool allowCloneAdditionalSlots = false,
+            float minEndpointCells = DefaultMinEndpointCells,
+            float minPairwiseCells = DefaultMinPairwiseCells,
+            int seedOffset = 0)
+        {
             if (grid == null) return 0;
 
-            var validCoords = ComputeValidEvenPedestalCoordinates(grid, topo, sync, MaxPedestalsPerLevel, minEndpointCells, DefaultMinPairwiseCells, seedOffset);
+            int safeTarget = Mathf.Clamp(targetMaxCount, 1, MaxPedestalsEndless);
+            var validCoords = ComputeValidEvenPedestalCoordinates(
+                grid, topo, sync, safeTarget, minEndpointCells, minPairwiseCells, seedOffset);
             var existingSlots = Object.FindObjectsByType<TowerPedestalSlot>(FindObjectsInactive.Include);
 
-            // Keep occupied pedestals untouched; redistribute unoccupied ones cleanly
             var occupiedCoords = new HashSet<Vector2Int>();
             var unoccupiedSlots = new List<TowerPedestalSlot>();
+            TowerPedestalSlot cloneTemplate = null;
+
             for (int i = 0; i < existingSlots.Length; i++)
             {
                 var slot = existingSlots[i];
                 if (slot == null) continue;
+                if (cloneTemplate == null) cloneTemplate = slot;
+
                 if (slot.IsOccupied(grid) || slot.AttachedTower != null)
                 {
                     occupiedCoords.Add(slot.GridCoordinate);
@@ -234,7 +355,26 @@ namespace Crystalforge.Gameplay.Towers
                 }
             }
 
+            // Clone additional stone pedestal slots cleanly when Endless demands more than the scene's baseline 8 slots
+            if (allowCloneAdditionalSlots && cloneTemplate != null && Application.isPlaying)
+            {
+                int neededUnoccupied = Mathf.Max(0, validCoords.Count - occupiedCoords.Count);
+                while (unoccupiedSlots.Count < neededUnoccupied)
+                {
+                    var clonedGo = Object.Instantiate(cloneTemplate.gameObject, cloneTemplate.transform.parent);
+                    var clonedSlot = clonedGo.GetComponent<TowerPedestalSlot>();
+                    if (clonedSlot == null)
+                    {
+                        Object.Destroy(clonedGo);
+                        break;
+                    }
+                    clonedSlot.RestorePedestal();
+                    unoccupiedSlots.Add(clonedSlot);
+                }
+            }
+
             int assigned = 0;
+            int activeAssigned = 0;
             for (int i = 0; i < unoccupiedSlots.Count; i++)
             {
                 var slot = unoccupiedSlots[i];
@@ -255,20 +395,21 @@ namespace Crystalforge.Gameplay.Towers
                 {
                     Vector3 wp = grid.GridToWorldCenter(targetCoord);
                     slot.gameObject.SetActive(true);
+                    slot.RestorePedestal();
                     slot.transform.position = wp;
                     slot.GridCoordinate = targetCoord;
                     slot.name = $"StonePedestal_{targetCoord.x}_{targetCoord.y}";
                     ClearOverlappingDecorAt(wp, PropClearanceRadius);
+                    activeAssigned++;
                 }
                 else
                 {
-                    // Excess pedestal beyond valid count -> disable/remove cleanly
                     if (Application.isPlaying) slot.gameObject.SetActive(false);
                     else Object.DestroyImmediate(slot.gameObject);
                 }
             }
 
-            return Mathf.Min(validCoords.Count, unoccupiedSlots.Count + occupiedCoords.Count);
+            return activeAssigned + occupiedCoords.Count;
         }
 
         /// <summary>
@@ -278,13 +419,12 @@ namespace Crystalforge.Gameplay.Towers
         {
             int cleared = 0;
             float rSqr = radius * radius;
-            string[] decorRoots = { "DECOR_3D_BiomeOverhaul", "DECOR_3D_ForestOverhaul" };
+            string[] decorRoots = { "DECOR_3D_BiomeOverhaul", "DECOR_3D_ForestOverhaul", "DECOR_3D_EndlessBiomeDecor", "DECOR_3D_Biome" };
             for (int r = 0; r < decorRoots.Length; r++)
             {
                 GameObject root = GameObject.Find(decorRoots[r]);
                 if (root == null) continue;
 
-                // Check direct children and 2nd-level children (e.g., InteriorForestClusters/*)
                 for (int i = root.transform.childCount - 1; i >= 0; i--)
                 {
                     Transform ch = root.transform.GetChild(i);
@@ -322,16 +462,18 @@ namespace Crystalforge.Gameplay.Towers
 
         /// <summary>
         /// Audits all active TowerPedestalSlot objects in the scene for path overlaps,
-        /// Spawn/Base proximity violations, prop overlaps, and inter-pedestal clustering.
+        /// strict path adjacency (<= 1.35 cells), Spawn/Base proximity violations, and inter-pedestal clustering.
         /// </summary>
         public static PedestalAuditReport AuditAllActivePedestals(
             ArenaGrid grid,
             MapPathTopology topo,
             PlaceholderPathGeometrySync sync,
-            float minEndpointCells = DefaultMinEndpointCells)
+            float minEndpointCells = DefaultMinEndpointCells,
+            int maxAllowedPedestals = MaxPedestalsPerLevel)
         {
             var report = new PedestalAuditReport
             {
+                MaxAllowedPedestals = Mathf.Clamp(maxAllowedPedestals, 1, MaxPedestalsEndless),
                 MinEndpointDistance = 999f,
                 MinPairwiseDistance = 999f
             };
@@ -339,6 +481,7 @@ namespace Crystalforge.Gameplay.Towers
 
             float cs = grid.CellSize;
             float minEpDist = cs * Mathf.Max(2.5f, minEndpointCells - 0.15f);
+            float minPairAudit = report.MaxAllowedPedestals > MaxPedestalsPerLevel ? cs * 2.05f : cs * 2.5f;
             var roadBounds = CollectRoadMeshBounds(sync);
             var endpoints = CollectProtectedEndpoints(topo, grid);
             var slots = Object.FindObjectsByType<TowerPedestalSlot>();
@@ -352,9 +495,14 @@ namespace Crystalforge.Gameplay.Towers
 
                 GridCell cell = grid.GetCell(slot.GridCoordinate);
                 bool badCell = cell == null || cell.CellType != GridCellType.Buildable;
-                if (badCell || OverlapsRoadMesh(wp, roadBounds, RoadMeshClearancePadding * 0.92f))
+                if (badCell || OverlapsRoadMesh(wp, roadBounds, RoadMeshClearancePadding * 0.90f))
                 {
                     report.PathOverlapErrors++;
+                }
+
+                if (!IsStrictlyPathAdjacent(wp, cs, roadBounds, topo, MaxPathAdjacencyCells))
+                {
+                    report.NotPathAdjacentErrors++;
                 }
 
                 for (int e = 0; e < endpoints.Count; e++)
@@ -368,7 +516,7 @@ namespace Crystalforge.Gameplay.Towers
                 {
                     float d = Vector2.Distance(new Vector2(wp.x, wp.z), new Vector2(slots[j].transform.position.x, slots[j].transform.position.z));
                     if (d < report.MinPairwiseDistance) report.MinPairwiseDistance = d;
-                    if (d < cs * 2.5f) report.TooClosePairErrors++;
+                    if (d < minPairAudit) report.TooClosePairErrors++;
                 }
             }
 

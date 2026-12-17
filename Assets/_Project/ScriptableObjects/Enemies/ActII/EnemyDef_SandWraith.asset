@@ -23,8 +23,8 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 3
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 60
-  temporaryDefense: 0
+  temporaryMaxHealth: 68
+  temporaryDefense: 4
   temporaryMoveSpeed: 3.3
   tbdDesignNotes: 'PROVISIONAL ACT II (TBD): Medium HP (60), Speed (3.3), DEF (0). Repeatable Barrack phase-through with 6.0s recharge cooldown.'
   plannedAbilities: 17

@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Crystalforge.Gameplay.Base;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Enemies;
 using Crystalforge.Gameplay.Level;
 using Crystalforge.Gameplay.Map;
 using Crystalforge.Gameplay.Progression;
+using Crystalforge.Gameplay.Towers;
 
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -92,7 +94,27 @@ namespace Crystalforge.Gameplay.Waves
         public int CurrentWaveKilledCount => currentWaveKilledCount;
         public int CurrentWaveLeakedCount => currentWaveLeakedCount;
         public int CompletedWavesCount => completedWavesCount;
-        public bool HasMoreWaves => waveSequence != null && (currentWaveIndex + 1) < waveSequence.WaveCount;
+        public bool IsEndlessSessionActive => EndlessModeSessionController.IsSessionActive;
+        public bool HasMoreWaves => IsEndlessSessionActive || (waveSequence != null && (currentWaveIndex + 1) < waveSequence.WaveCount);
+
+        public static EnemyAct GetActiveActForScene(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return EnemyAct.ActI_Verdant;
+            if (sceneName.IndexOf("Sunken", StringComparison.OrdinalIgnoreCase) >= 0 || sceneName.IndexOf("Desert", StringComparison.OrdinalIgnoreCase) >= 0)
+                return EnemyAct.ActII_Sunken;
+            if (sceneName.IndexOf("Shattered", StringComparison.OrdinalIgnoreCase) >= 0 || sceneName.IndexOf("Ice", StringComparison.OrdinalIgnoreCase) >= 0)
+                return EnemyAct.ActIII_Shattered;
+            return EnemyAct.ActI_Verdant;
+        }
+
+        public int GetPreviewWaveBudget()
+        {
+            int nextWaveNum = Mathf.Max(1, CurrentWaveNumber > 0 ? CurrentWaveNumber : 1);
+            if (IsEndlessSessionActive) return EndlessModeSessionController.LastBudgetSnapshot.EffectiveWeightBudget;
+            int actBase = EndlessModeConfig.EvaluateActWaveBudget(GetActiveActForScene(gameObject.scene.name), nextWaveNum);
+            int winBonus = GearProgressionService.GetLevelWinWeightBonus(gameObject.scene.name);
+            return actBase + winBonus;
+        }
         public bool CanStartNextWave =>
             !IsRunEnded &&
             (state == WaveManagerState.NotStarted || state == WaveManagerState.WaveCompleted) &&
@@ -112,6 +134,13 @@ namespace Crystalforge.Gameplay.Waves
         private void Start()
         {
             SubscribeToBaseHealth();
+            if (EndlessModeSessionController.IsSessionActive)
+            {
+                var grid = FindAnyObjectByType<ArenaGrid>();
+                var topo = FindAnyObjectByType<MapPathTopology>();
+                var sync = FindAnyObjectByType<PlaceholderPathGeometrySync>();
+                lastGeneratedWaveResult = EndlessModeSessionController.AutoInitializeEndlessScene(grid, topo, sync, enemySpawner);
+            }
         }
 
         private void OnDisable()
@@ -168,7 +197,7 @@ namespace Crystalforge.Gameplay.Waves
                 return false;
             }
 
-            if (waveSequence == null || waveSequence.WaveCount == 0)
+            if (!IsEndlessSessionActive && (waveSequence == null || waveSequence.WaveCount == 0))
             {
                 Debug.LogError("[WaveManager] Cannot start wave: WaveSequenceDefinition is missing or empty.");
                 return false;
@@ -193,38 +222,79 @@ namespace Crystalforge.Gameplay.Waves
             }
 
             int nextIndex = currentWaveIndex + 1;
-            WaveDefinition wave = waveSequence.GetWave(nextIndex);
-            if (wave == null)
-            {
-                Debug.LogError($"[WaveManager] Wave definition at index {nextIndex} is null.");
-                return false;
-            }
+            WaveDefinition wave = null;
 
-            currentWaveIndex = nextIndex;
-            activeWaveDefinition = wave;
-            state = WaveManagerState.InProgress;
-            isSpawningCurrentWave = true;
-
-            if (wave.UseWeightedPcg && enemySpawner != null && enemySpawner.Database != null)
+            if (IsEndlessSessionActive && enemySpawner != null && enemySpawner.Database != null)
             {
-                float reduction = GearProgressionService.GetLevelDefeatWeightReductionFraction(gameObject.scene.name);
-                float floorRatio = GearProgressionService.Config.MinWaveBudgetFloorRatio;
-                lastGeneratedWaveResult = WeightedWaveGenerator.GenerateWaveGroups(
-                    enemySpawner.Database,
-                    wave.WaveWeightBudget,
-                    wave.AllowedEnemyTypes,
-                    wave.AllowedSpawnIds,
-                    reduction,
-                    wave.PcgSpawnInterval,
-                    floorRatio);
-                activeWaveGroups = lastGeneratedWaveResult.GeneratedGroups;
-                currentWaveExpectedCount = lastGeneratedWaveResult.TotalEnemyCount;
+                // If an Endless 10-20 wave shift is due, run the brief freeze/loading overlay from-scratch rebuild first, then resume wave start cleanly!
+                if (EndlessModeSessionController.IsShiftDueForNextWave)
+                {
+                    var runner = EndlessShiftTransitionRunner.Instance;
+                    if (runner != null && runner.IsTransitionActive) return false;
+                    EndlessModeSessionController.TriggerMapShiftWithOverlay(
+                        enemySpawner.Database,
+                        seed: null,
+                        onCompleted: _ => TryStartNextWave());
+                    return true;
+                }
+
+                var grid = FindAnyObjectByType<ArenaGrid>();
+                var topo = FindAnyObjectByType<MapPathTopology>();
+                int branches = topo != null ? Mathf.Clamp(topo.GetAllRoutes().Count, 1, 4) : 1;
+                int gw = grid != null ? grid.Width : 20;
+                int gh = grid != null ? grid.Height : 15;
+
+                lastGeneratedWaveResult = EndlessModeSessionController.PrepareNextEndlessWave(
+                    enemySpawner.Database, gw, gh, forcedBranchCount: branches);
+                activeWaveGroups = lastGeneratedWaveResult != null ? lastGeneratedWaveResult.GeneratedGroups : null;
+                currentWaveExpectedCount = lastGeneratedWaveResult != null ? lastGeneratedWaveResult.TotalEnemyCount : 0;
+
+                if (waveSequence != null && waveSequence.WaveCount > 0)
+                    wave = waveSequence.GetWave(Mathf.Min(nextIndex, waveSequence.WaveCount - 1));
+
+                currentWaveIndex = nextIndex;
+                activeWaveDefinition = wave;
+                state = WaveManagerState.InProgress;
+                isSpawningCurrentWave = true;
             }
             else
             {
-                lastGeneratedWaveResult = null;
-                activeWaveGroups = wave.SpawnGroups;
-                currentWaveExpectedCount = wave.TotalEnemyCount;
+                wave = waveSequence.GetWave(nextIndex);
+                if (wave == null)
+                {
+                    Debug.LogError($"[WaveManager] Wave definition at index {nextIndex} is null.");
+                    return false;
+                }
+
+                currentWaveIndex = nextIndex;
+                activeWaveDefinition = wave;
+                state = WaveManagerState.InProgress;
+                isSpawningCurrentWave = true;
+
+                if (wave.UseWeightedPcg && enemySpawner != null && enemySpawner.Database != null)
+                {
+                    float reduction = GearProgressionService.GetLevelDefeatWeightReductionFraction(gameObject.scene.name);
+                    float floorRatio = GearProgressionService.Config.MinWaveBudgetFloorRatio;
+                    int actBudget = EndlessModeConfig.EvaluateActWaveBudget(GetActiveActForScene(gameObject.scene.name), nextIndex + 1);
+                    int winBonus = GearProgressionService.GetLevelWinWeightBonus(gameObject.scene.name);
+                    int targetBudget = Mathf.Max(actBudget, wave.WaveWeightBudget) + winBonus;
+                    lastGeneratedWaveResult = WeightedWaveGenerator.GenerateWaveGroups(
+                        enemySpawner.Database,
+                        targetBudget,
+                        wave.AllowedEnemyTypes,
+                        wave.AllowedSpawnIds,
+                        reduction,
+                        wave.PcgSpawnInterval,
+                        floorRatio);
+                    activeWaveGroups = lastGeneratedWaveResult.GeneratedGroups;
+                    currentWaveExpectedCount = lastGeneratedWaveResult.TotalEnemyCount;
+                }
+                else
+                {
+                    lastGeneratedWaveResult = null;
+                    activeWaveGroups = wave.SpawnGroups;
+                    currentWaveExpectedCount = wave.TotalEnemyCount;
+                }
             }
 
             currentWaveSpawnedCount = 0;
@@ -236,7 +306,9 @@ namespace Crystalforge.Gameplay.Waves
             UnsubscribeAllTrackedEnemies();
 
             int groupCount = activeWaveGroups != null ? activeWaveGroups.Count : 0;
-            Debug.Log($"[WaveManager] Starting Wave {CurrentWaveNumber}/{TotalWaves}: {wave.DisplayName} ({groupCount} groups, {currentWaveExpectedCount} enemies).");
+            string waveTitle = wave != null ? wave.DisplayName : $"Endless Wave {CurrentWaveNumber}";
+            string totalStr = IsEndlessSessionActive ? "∞" : TotalWaves.ToString();
+            Debug.Log($"[WaveManager] Starting Wave {CurrentWaveNumber}/{totalStr}: {waveTitle} ({groupCount} groups, {currentWaveExpectedCount} enemies).");
             OnWaveStarted?.Invoke(currentWaveIndex, wave);
 
             activeWaveCoroutine = StartCoroutine(RunWaveRoutine(wave, currentWaveIndex));
@@ -297,6 +369,22 @@ namespace Crystalforge.Gameplay.Waves
 
             Debug.Log("[WaveManager] Prototype wave sequence restarted (ready for Wave 1).");
             OnWaveSequenceRestarted?.Invoke();
+        }
+
+        /// <summary>
+        /// Cleans up active wave spawning state when Endless Mode transitions directly into the next harder PCG stage
+        /// so the player can place towers on the fresh pedestals and start the next wave immediately.
+        /// </summary>
+        public void PrepareForEndlessStageShift()
+        {
+            if (IsBaseDefeated) return;
+            StopAllWaveCoroutines();
+            UnsubscribeAllTrackedEnemies();
+            currentWaveExpectedCount = 0;
+            currentWaveSpawnedCount = 0;
+            currentWaveActiveCount = 0;
+            currentWaveResolvedCount = 0;
+            state = currentWaveIndex >= 0 ? WaveManagerState.WaveCompleted : WaveManagerState.NotStarted;
         }
 
         [ContextMenu("Test: Start Next Wave")]
@@ -543,8 +631,22 @@ namespace Crystalforge.Gameplay.Waves
             bool finishedAll = !HasMoreWaves;
             state = finishedAll ? WaveManagerState.AllWavesCompleted : WaveManagerState.WaveCompleted;
 
-            Debug.Log($"[WaveManager] Wave {completedIndex + 1}/{TotalWaves} COMPLETED! (Spawned={currentWaveSpawnedCount}, Resolved={currentWaveResolvedCount}, Killed={currentWaveKilledCount}, Leaked={currentWaveLeakedCount}).");
+            Debug.Log($"[WaveManager] Wave {completedIndex + 1}/{(IsEndlessSessionActive ? "∞" : TotalWaves.ToString())} COMPLETED! (Spawned={currentWaveSpawnedCount}, Resolved={currentWaveResolvedCount}, Killed={currentWaveKilledCount}, Leaked={currentWaveLeakedCount}).");
             OnWaveCompleted?.Invoke(completedIndex, completedWave);
+
+            // In Endless Mode, when the stage's final wave before a shift completes, shift DIRECTLY into the next harder map
+            // (no Victory popup — removes towers, applies carryover gold, rebuilds PCG arena cleanly).
+            if (IsEndlessSessionActive && EndlessModeSessionController.IsShiftDueForNextWave)
+            {
+                var runner = EndlessShiftTransitionRunner.Instance;
+                if (runner == null || !runner.IsTransitionActive)
+                {
+                    EndlessModeSessionController.TriggerMapShiftWithOverlay(
+                        enemySpawner != null ? enemySpawner.Database : null,
+                        seed: null);
+                }
+                return;
+            }
 
             if (finishedAll)
             {

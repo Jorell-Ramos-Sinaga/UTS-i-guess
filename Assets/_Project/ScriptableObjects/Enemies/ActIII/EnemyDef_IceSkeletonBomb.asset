@@ -23,7 +23,7 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 2
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 45
+  temporaryMaxHealth: 50
   temporaryDefense: 5
   temporaryMoveSpeed: 3.6
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Lower direct dmg (10 off-path / 20 path Barrack vs 18/36) + area slow on death without blast dmg.'
@@ -37,10 +37,10 @@ MonoBehaviour:
   tombHealAmount: 24
   tombHealRadius: 4.5
   tombHealCooldown: 5
-  bombDetectionRadius: 4.5
-  bombOffPathTowerDamage: 10
-  bombPathTowerDamage: 20
-  bombTriggerRange: 1.1
+  bombDetectionRadius: 9.5
+  bombOffPathTowerDamage: 12
+  bombPathTowerDamage: 24
+  bombTriggerRange: 1.85
   scorpionAttackRange: 4
   scorpionAttackDamage: 6
   scorpionAttackInterval: 1.6
@@ -65,9 +65,9 @@ MonoBehaviour:
   iceWardenActionInterval: 2
   iceWardenHealAmount: 20
   iceWardenHealRadius: 4.5
-  iceBombSlowMultiplier: 0.7
-  iceBombSlowDuration: 2.5
-  iceBombDeathSlowRadius: 3.5
+  iceBombSlowMultiplier: 0.6
+  iceBombSlowDuration: 4
+  iceBombDeathSlowRadius: 5.5
   crystalAnchorHealthRatio: 0.4
   crystalAnchorAheadSpeedBoost: 1.25
   crystalAnchorBehindSlowFraction: 0.15

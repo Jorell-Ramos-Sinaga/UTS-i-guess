@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "Prototype Forest Economy (PROTOTYPE PLACEHOLDER \u2014 NOT FINAL BALANCE)"
   valuesAreTbd: 1
   tbdNotes: 'PROVISIONAL ACT I BALANCE (TBD): Starting=100, Slime=5, Goblin=8, Golem=15, Wraith=12, Trunk=10, ForestGuardian=60, Waves 1-2 Clear=25, escalating Waves 3-10 Clear=(30,30,35,35,40,45,50,60). NOT final GDD balance.'
-  startingCoins: 100
-  defaultEnemyKillReward: 0
+  startingCoins: 150
+  defaultEnemyKillReward: 8
   enemyKillRewardOverrides:
   - enemyType: 0
     coins: 5
@@ -31,7 +31,7 @@ MonoBehaviour:
     coins: 10
   - enemyType: 5
     coins: 60
-  defaultWaveClearReward: 25
+  defaultWaveClearReward: 35
   waveClearRewardOverrides:
   - waveIndex: 2
     coins: 30

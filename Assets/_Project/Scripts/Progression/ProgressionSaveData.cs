@@ -134,6 +134,9 @@ namespace Crystalforge.Gameplay.Progression
         public int claimedStarMask;
         public int totalGearClaimed;
         public int defeatCount;
+        public int lossStreak;
+        public int winCount;
+        public int winWeightBonus;
         public int appliedDefeatReductionTier;
         public float appliedDefeatReductionFraction;
 
@@ -163,6 +166,9 @@ namespace Crystalforge.Gameplay.Progression
         public int bestWaveReached;
         public int runsPlayed;
         public int defeatCount;
+        public int lossStreak;
+        public int winCount;
+        public int winWeightBonus;
         public int appliedDefeatReductionTier;
         public float appliedDefeatReductionFraction;
     }

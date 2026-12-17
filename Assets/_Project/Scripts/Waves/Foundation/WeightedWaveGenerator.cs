@@ -120,9 +120,10 @@ namespace Crystalforge.Gameplay.Waves
             var countsByType = new Dictionary<EnemyTypeId, int>();
             var affordable = new List<(EnemyTypeId type, int weight)>(candidates.Count);
 
-            // Spend budget iteratively picking valid affordable enemies until remaining < cheapestWeight
+            // Spend budget iteratively picking valid affordable enemies until remaining < cheapestWeight (uncapped for Endless Mode)
             int safetyGuard = 0;
-            while (remaining >= cheapestWeight && safetyGuard++ < 1000)
+            int maxIterations = Mathf.Max(2000, effectiveBudget);
+            while (remaining >= cheapestWeight && safetyGuard++ < maxIterations)
             {
                 affordable.Clear();
                 for (int i = 0; i < candidates.Count; i++)

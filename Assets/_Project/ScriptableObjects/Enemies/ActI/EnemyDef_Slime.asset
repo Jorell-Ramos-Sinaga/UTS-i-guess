@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 1
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 30
+  temporaryMaxHealth: 32
   temporaryDefense: 0
-  temporaryMoveSpeed: 3
+  temporaryMoveSpeed: 2.8
   tbdDesignNotes: 'GDD tier: Low HP, Medium Speed, No DEF. Numeric HP/Speed are temporary TBD placeholders.'
   plannedAbilities: 0
   plannedMaxPhaseThroughPerJourney: 0

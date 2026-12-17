@@ -100,6 +100,45 @@ namespace Crystalforge.Gameplay.Map
         public ArenaPath SpawnBRoute => spawnBRoute;
         public ArenaPath SpawnCRoute => spawnCRoute;
         public ArenaPath SpawnDRoute => spawnDRoute;
+
+        public void SyncSharedBaseTransformToRouteEnd()
+        {
+            if (sharedBaseTransform == null) return;
+            ArenaPath primaryRoute = spawnARoute ?? spawnBRoute ?? spawnCRoute ?? spawnDRoute;
+            if (primaryRoute != null && primaryRoute.PathSegments != null && primaryRoute.PathSegments.Count > 0)
+            {
+                var lastSeg = primaryRoute.PathSegments[primaryRoute.PathSegments.Count - 1];
+                if (lastSeg != null && lastSeg.Waypoints != null && lastSeg.Waypoints.Count > 0)
+                {
+                    var endWp = lastSeg.Waypoints[lastSeg.Waypoints.Count - 1];
+                    if (endWp != null) sharedBaseTransform.position = endWp.position;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Replaces the active runtime routes on this topology with newly generated PCG branches
+        /// (used by Endless Mode from-scratch map shifts; never touches Campaign scenes).
+        /// </summary>
+        public void ConfigureRuntimeBranches(
+            ArenaPath routeA,
+            ArenaPath routeB,
+            ArenaPath routeC,
+            ArenaPath routeD,
+            Vector3 newBaseWorldPosition)
+        {
+            allowFlexibleBranchTopology = true;
+            spawnARoute = routeA;
+            spawnBRoute = routeB;
+            spawnCRoute = routeC;
+            spawnDRoute = routeD;
+            if (sharedBaseTransform != null)
+            {
+                sharedBaseTransform.position = newBaseWorldPosition;
+            }
+            cachedAllRoutes.Clear();
+            cachedSpawnPositions.Clear();
+        }
         public bool AllowFlexibleBranchTopology
         {
             get => allowFlexibleBranchTopology;

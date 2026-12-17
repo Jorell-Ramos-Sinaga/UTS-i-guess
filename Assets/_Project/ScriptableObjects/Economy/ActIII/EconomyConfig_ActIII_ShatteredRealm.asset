@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Act III Shattered Realm Economy (PROVISIONAL / TBD)
   valuesAreTbd: 1
   tbdNotes: 'PROVISIONAL ACT III ECONOMY (TBD): Starting=140, Act III enemy kill rewards + 15-wave escalating clear rewards. Tunable in Inspector.'
-  startingCoins: 140
-  defaultEnemyKillReward: 10
+  startingCoins: 220
+  defaultEnemyKillReward: 14
   enemyKillRewardOverrides:
   - enemyType: 14
     coins: 7
@@ -37,7 +37,7 @@ MonoBehaviour:
     coins: 18
   - enemyType: 22
     coins: 200
-  defaultWaveClearReward: 30
+  defaultWaveClearReward: 55
   waveClearRewardOverrides:
   - waveIndex: 0
     coins: 30

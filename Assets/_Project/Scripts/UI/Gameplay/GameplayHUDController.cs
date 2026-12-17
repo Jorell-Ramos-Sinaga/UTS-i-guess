@@ -5,6 +5,7 @@ using Crystalforge.Gameplay;
 using Crystalforge.Gameplay.Base;
 using Crystalforge.Gameplay.CameraSystem;
 using Crystalforge.Gameplay.Economy;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Level;
 using Crystalforge.Gameplay.Progression;
 using Crystalforge.Gameplay.Towers;
@@ -526,60 +527,187 @@ namespace Crystalforge.Gameplay.UI
             GUILayout.EndArea();
         }
 
+        private Texture2D endModalBgTex;
+        private Texture2D endModalBorderWinTex;
+        private Texture2D endModalBorderDefeatTex;
+        private Texture2D endModalBtnTex;
+        private Texture2D endModalBtnHoverTex;
+        private GUIStyle endTitleStyle;
+        private GUIStyle endStarsStyle;
+        private GUIStyle endSubStyle;
+        private GUIStyle endBtnStyle;
+
+        public bool IsWinUiVisible => IsLevelTerminal() && !EndlessModeSessionController.IsSessionActive && levelCompletion != null && levelCompletion.IsVictory;
+        public bool IsDefeatUiVisible => IsLevelTerminal() && !IsWinUiVisible;
+        public bool HasNextLevelAvailable => !string.IsNullOrEmpty(ResolveNextCampaignSceneName());
+
+        public string ResolveNextCampaignSceneName()
+        {
+            var cfg = GearProgressionService.Config;
+            if (cfg == null || cfg.CampaignLevels == null) return string.Empty;
+            string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            for (int i = 0; i < cfg.CampaignLevels.Count; i++)
+            {
+                if (string.Equals(cfg.CampaignLevels[i].sceneName, currentScene, StringComparison.OrdinalIgnoreCase))
+                {
+                    return (i + 1 < cfg.CampaignLevels.Count) ? cfg.CampaignLevels[i + 1].sceneName : string.Empty;
+                }
+            }
+            return string.Empty;
+        }
+
+        public bool LoadNextCampaignLevel()
+        {
+            string nextScene = ResolveNextCampaignSceneName();
+            if (string.IsNullOrEmpty(nextScene))
+            {
+                ReturnToMapSelection(openUpgradeShop: false);
+                return false;
+            }
+            Time.timeScale = 1f;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
+            return true;
+        }
+
+        private static Texture2D MakeEndUiTex(Color c)
+        {
+            var t = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            t.SetPixel(0, 0, new Color(c.r, c.g, c.b, 1f));
+            t.Apply();
+            t.hideFlags = HideFlags.HideAndDontSave;
+            return t;
+        }
+
+        private void EnsureEndModalStyles()
+        {
+            if (endModalBgTex == null) endModalBgTex = MakeEndUiTex(new Color(0.07f, 0.10f, 0.16f, 1f));
+            if (endModalBorderWinTex == null) endModalBorderWinTex = MakeEndUiTex(new Color(0.95f, 0.78f, 0.25f, 1f));
+            if (endModalBorderDefeatTex == null) endModalBorderDefeatTex = MakeEndUiTex(new Color(0.88f, 0.24f, 0.24f, 1f));
+            if (endModalBtnTex == null) endModalBtnTex = MakeEndUiTex(new Color(0.16f, 0.25f, 0.38f, 1f));
+            if (endModalBtnHoverTex == null) endModalBtnHoverTex = MakeEndUiTex(new Color(0.24f, 0.37f, 0.55f, 1f));
+            if (endTitleStyle != null) return;
+
+            endTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 26,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                richText = true,
+                normal = { textColor = Color.white }
+            };
+            endStarsStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 30,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                richText = true,
+                normal = { textColor = new Color(1f, 0.86f, 0.24f, 1f) }
+            };
+            endSubStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                alignment = TextAnchor.MiddleCenter,
+                richText = true,
+                wordWrap = true,
+                normal = { textColor = new Color(0.88f, 0.93f, 0.98f, 1f) }
+            };
+            endBtnStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                normal = { background = endModalBtnTex, textColor = Color.white },
+                hover = { background = endModalBtnHoverTex, textColor = Color.white },
+                active = { background = endModalBtnHoverTex, textColor = Color.white }
+            };
+        }
+
         private void DrawEndStateActions()
         {
-            bool isVictory = levelCompletion != null && levelCompletion.IsVictory;
+            EnsureEndModalStyles();
+            bool isVictory = !EndlessModeSessionController.IsSessionActive && levelCompletion != null && levelCompletion.IsVictory;
             bool hasReward = isVictory && levelCompletion.HasRecordedVictoryReward;
 
-            float w = 340f;
-            float h = hasReward ? 210f : 165f;
-            Rect r = new Rect((Screen.width - w) * 0.5f, Screen.height - h - 48f, w, h);
-            GUI.Box(r, string.Empty);
-            GUILayout.BeginArea(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, r.height - 20f));
+            float w = 420f;
+            float h = isVictory ? 290f : 230f;
+            Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
-            string title = isVictory
-                ? (uiLabels != null ? uiLabels.victoryTitle : "VICTORY!")
-                : (uiLabels != null ? uiLabels.defeatTitle : "DEFEAT");
-            GUILayout.Label($"<b>{title}</b>");
+            GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), isVictory ? endModalBorderWinTex : endModalBorderDefeatTex);
+            GUI.DrawTexture(r, endModalBgTex);
 
-            if (hasReward)
-            {
-                LevelVictoryRewardResult rew = levelCompletion.LastVictoryReward;
-                string starsStr = CampaignMapSelectionBuilder.FormatStars(rew.EarnedStars);
-                GUILayout.Label($"Stars Earned: <b>{starsStr}</b>   (Best: {rew.NewBestStars}/3)");
-                string gearNote = rew.NewlyClaimedGear > 0
-                    ? $"+{rew.NewlyClaimedGear} Gear Claimed!"
-                    : "+0 Gear (Tier already claimed)";
-                GUILayout.Label($"{gearNote}   |   Available Gear: <b>{rew.AvailableGearAfter}</b>");
-                GUILayout.Space(4f);
-            }
+            GUILayout.BeginArea(new Rect(r.x + 22f, r.y + 18f, r.width - 44f, r.height - 36f));
 
             string mapSelLbl = uiLabels != null && !string.IsNullOrEmpty(uiLabels.mapSelectionButtonLabel)
                 ? uiLabels.mapSelectionButtonLabel
                 : "Map Selection";
-            string shopLbl = uiLabels != null && !string.IsNullOrEmpty(uiLabels.upgradeShopButtonLabel)
-                ? uiLabels.upgradeShopButtonLabel
-                : "Upgrade Shop";
 
-            if (GUILayout.Button(mapSelLbl, GUILayout.Height(28f)))
+            if (isVictory)
             {
-                ReturnToMapSelection(openUpgradeShop: false);
+                string title = uiLabels != null && !string.IsNullOrEmpty(uiLabels.victoryTitle) ? uiLabels.victoryTitle : "VICTORY!";
+                GUILayout.Label($"<color=#FFE066>{title}</color>", endTitleStyle);
+                GUILayout.Space(6f);
+
+                // Stars displayed cleanly ABOVE action buttons
+                int earnedStars = hasReward ? levelCompletion.LastVictoryReward.EarnedStars : 3;
+                string starsVisual = string.Empty;
+                for (int s = 1; s <= 3; s++) starsVisual += s <= earnedStars ? "★ " : "<color=#556070>☆</color> ";
+                GUILayout.Label(starsVisual.TrimEnd(), endStarsStyle);
+
+                if (hasReward)
+                {
+                    LevelVictoryRewardResult rew = levelCompletion.LastVictoryReward;
+                    string gearNote = rew.NewlyClaimedGear > 0
+                        ? $"+{rew.NewlyClaimedGear} Gear Claimed"
+                        : "Best Stars Recorded";
+                    GUILayout.Label($"{earnedStars} / 3 Stars   •   {gearNote}   •   Gear: <b>{rew.AvailableGearAfter}</b>", endSubStyle);
+                }
+                else
+                {
+                    GUILayout.Label($"{earnedStars} / 3 Stars", endSubStyle);
+                }
+
+                GUILayout.FlexibleSpace();
+
+                if (HasNextLevelAvailable)
+                {
+                    if (GUILayout.Button("Next Level", endBtnStyle, GUILayout.Height(40f)))
+                    {
+                        LoadNextCampaignLevel();
+                    }
+                    GUILayout.Space(8f);
+                }
+
+                if (GUILayout.Button(mapSelLbl, endBtnStyle, GUILayout.Height(38f)))
+                {
+                    ReturnToMapSelection(openUpgradeShop: false);
+                }
             }
-            if (GearProgressionService.HasActiveSlot &&
-                GUILayout.Button($"{shopLbl} (Gear: {GearProgressionService.AvailableGear})", GUILayout.Height(28f)))
+            else
             {
-                ReturnToMapSelection(openUpgradeShop: true);
+                string title = uiLabels != null && !string.IsNullOrEmpty(uiLabels.defeatTitle) ? uiLabels.defeatTitle : "DEFEAT";
+                GUILayout.Label($"<color=#FF5C5C>{title}</color>", endTitleStyle);
+                GUILayout.Space(8f);
+                GUILayout.Label("Your Crystal Base has fallen.", endSubStyle);
+
+                string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                int bonusCoins = GearProgressionService.GetActiveDdaBonusStartingCoins(sceneName, null);
+                if (bonusCoins > 0)
+                {
+                    GUILayout.Label($"<color=#9BE8FF>Retry Assist Active: +{bonusCoins} Bonus Starting Coins</color>", endSubStyle);
+                }
+
+                GUILayout.FlexibleSpace();
+
+                if (GUILayout.Button("Restart", endBtnStyle, GUILayout.Height(40f)))
+                {
+                    RestartCurrentScene();
+                }
+                GUILayout.Space(8f);
+                if (GUILayout.Button(mapSelLbl, endBtnStyle, GUILayout.Height(38f)))
+                {
+                    ReturnToMapSelection(openUpgradeShop: false);
+                }
             }
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(uiLabels != null ? uiLabels.restartButtonLabel : "Restart Map", GUILayout.Height(28f)))
-            {
-                RestartCurrentScene();
-            }
-            if (GUILayout.Button(uiLabels != null ? uiLabels.mainMenuButtonLabel : "Main Menu", GUILayout.Height(28f)))
-            {
-                ReturnToMainMenu();
-            }
-            GUILayout.EndHorizontal();
+
             GUILayout.EndArea();
         }
 

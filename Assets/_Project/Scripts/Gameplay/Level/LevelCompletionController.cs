@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Crystalforge.Gameplay.Base;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Enemies;
+using Crystalforge.Gameplay.Map;
 using Crystalforge.Gameplay.Progression;
+using Crystalforge.Gameplay.Towers;
 using Crystalforge.Gameplay.Waves;
 
 namespace Crystalforge.Gameplay.Level
@@ -66,6 +69,16 @@ namespace Crystalforge.Gameplay.Level
         public bool HasRecordedVictoryReward { get; private set; }
         public LevelVictoryRewardResult LastVictoryReward { get; private set; }
         public bool HasRecordedDefeatReduction { get; private set; }
+        public bool HasRegeneratedMapOnWin { get; private set; }
+        public PedestalAuditReport LastWinRegenAudit { get; private set; }
+
+        /// <summary>
+        /// Triggers level Victory immediately (used for debugging/testing win-triggered map+path regeneration & weight boost).
+        /// </summary>
+        public void ForceTriggerVictoryForDebug()
+        {
+            TriggerVictory();
+        }
         public LevelDefeatReductionResult LastDefeatReduction { get; private set; }
 
         /// <summary>
@@ -257,6 +270,32 @@ namespace Crystalforge.Gameplay.Level
                 return;
             }
 
+            // ENDLESS MODE: NEVER show a Victory screen or lock the run in a terminal Victory state.
+            // Transition DIRECTLY into the next harder PCG arena (removing all towers, incrementing winCount,
+            // applying progressive carryover gold remainingGold + 100 + 100 * 0.25 * winCount).
+            if (EndlessModeSessionController.IsSessionActive)
+            {
+                if (state == LevelState.NotStarted)
+                {
+                    LevelState prev = state;
+                    state = LevelState.InProgress;
+                    OnStateChanged?.Invoke(prev, state);
+                }
+
+                HasRegeneratedMapOnWin = true;
+                var spawner = waveManager != null ? waveManager.Spawner : FindAnyObjectByType<EnemySpawner>();
+                EndlessModeSessionController.TriggerMapShiftWithOverlay(
+                    spawner != null ? spawner.Database : null,
+                    seed: null,
+                    onCompleted: audit =>
+                    {
+                        LastWinRegenAudit = audit;
+                    });
+
+                Debug.Log($"[LevelCompletionController] Endless stage cleared — skipped Victory screen and shifted directly to next harder PCG stage (winCount -> {EndlessModeSessionController.EndlessWinCount + 1}).");
+                return;
+            }
+
             hasTriggeredTerminalState = true;
             LevelState previous = state;
             state = LevelState.Victory;
@@ -264,6 +303,10 @@ namespace Crystalforge.Gameplay.Level
             completedWavesCount = waveManager != null ? waveManager.CompletedWavesCount : completedWavesCount;
 
             HasRecordedVictoryReward = false;
+            if (!GearProgressionService.HasActiveSlot)
+            {
+                GearProgressionService.SelectSlot(0, createIfMissing: true);
+            }
             if (GearProgressionService.HasActiveSlot)
             {
                 int finalHp = playerBaseHealth != null
@@ -273,7 +316,10 @@ namespace Crystalforge.Gameplay.Level
                 HasRecordedVictoryReward = true;
             }
 
-            Debug.Log($"[LevelCompletionController] LEVEL COMPLETED! Final Wave: {finalWaveNumber}/{TotalWaves}.");
+            // Normal Campaign levels (Maps 1-9) preserve their designed layout untouched and show the Win UI cleanly.
+            HasRegeneratedMapOnWin = false;
+
+            Debug.Log($"[LevelCompletionController] LEVEL COMPLETED! Final Wave: {finalWaveNumber}/{TotalWaves} | CampaignLayoutPreserved=True.");
             OnStateChanged?.Invoke(previous, state);
             OnLevelVictory?.Invoke(finalWaveNumber);
         }
@@ -287,7 +333,15 @@ namespace Crystalforge.Gameplay.Level
             state = LevelState.Defeated;
 
             HasRecordedDefeatReduction = false;
-            if (GearProgressionService.HasActiveSlot)
+            if (!GearProgressionService.HasActiveSlot)
+            {
+                GearProgressionService.SelectSlot(0, createIfMissing: true);
+            }
+            if (EndlessModeSessionController.IsSessionActive)
+            {
+                EndlessModeSessionController.EndSession(endedInDefeat: true);
+            }
+            else if (GearProgressionService.HasActiveSlot)
             {
                 LastDefeatReduction = GearProgressionService.RecordLevelDefeat(gameObject.scene.name);
                 HasRecordedDefeatReduction = true;

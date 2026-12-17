@@ -18,13 +18,13 @@ MonoBehaviour:
   act: 3
   roleSummary: Medium HP, slow speed; on death leaves a targetable Anchor (40% HP) boosting enemies ahead and slowing enemies behind by PathProgress.
   prefab: {fileID: 7009277894994198940, guid: 8897df641aed05c4f865e7fa682b8456, type: 3}
-  leakDamage: 1
+  leakDamage: 2
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 1
   spawnWeightCost: 4
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 100
-  temporaryDefense: 15
+  temporaryMaxHealth: 135
+  temporaryDefense: 18
   temporaryMoveSpeed: 1.8
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Spawns targetable 40% HP Anchor (40 HP) boosting ahead (+25%) and slowing behind (15%) strictly by PathProgress.'
   plannedAbilities: 32768

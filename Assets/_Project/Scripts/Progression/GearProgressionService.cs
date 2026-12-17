@@ -213,6 +213,13 @@ namespace Crystalforge.Gameplay.Progression
                 activeSlot.totalGearEarned += newlyClaimedGear;
             }
 
+            // Reset loss-streak DDA cleanly on level clear/win & apply win weight boost
+            record.lossStreak = 0;
+            record.appliedDefeatReductionTier = 0;
+            record.appliedDefeatReductionFraction = 0f;
+            record.winCount = Mathf.Max(0, record.winCount) + 1;
+            record.winWeightBonus = record.winCount * 8;
+
             if (persistImmediately)
             {
                 SaveActiveSlot();
@@ -264,8 +271,9 @@ namespace Crystalforge.Gameplay.Progression
 
             LevelProgressRecord record = activeSlot.GetOrCreateLevelRecord(resolvedId);
             record.defeatCount = Mathf.Max(0, record.defeatCount) + 1;
+            record.lossStreak = Mathf.Max(0, record.lossStreak) + 1;
             int maxTier = Mathf.Max(1, cfg.DefeatReductionTierCount);
-            record.appliedDefeatReductionTier = Mathf.Clamp(record.defeatCount, 1, maxTier);
+            record.appliedDefeatReductionTier = Mathf.Clamp(record.lossStreak, 1, maxTier);
             record.appliedDefeatReductionFraction = cfg.GetDefeatWeightReductionForTier(record.appliedDefeatReductionTier);
 
             if (persistImmediately)
@@ -285,6 +293,40 @@ namespace Crystalforge.Gameplay.Progression
 
             OnLevelDefeatRecorded?.Invoke(result);
             return result;
+        }
+
+        public static int GetLevelLossStreak(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            return rec != null ? Mathf.Max(0, rec.lossStreak) : 0;
+        }
+
+        public static int GetLevelWinCount(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            return rec != null ? Mathf.Max(0, rec.winCount) : 0;
+        }
+
+        public static int GetLevelWinWeightBonus(string levelIdOrSceneName)
+        {
+            LevelProgressRecord rec = FindLevelRecordByIdOrScene(levelIdOrSceneName);
+            return rec != null ? Mathf.Max(0, rec.winWeightBonus) : 0;
+        }
+
+        public static int GetEndlessLossStreak(EndlessModeId modeId)
+        {
+            if (!HasActiveSlot) return 0;
+            EndlessModeProgressRecord rec = activeSlot.FindEndlessRecord(modeId);
+            return rec != null ? Mathf.Max(0, rec.lossStreak) : 0;
+        }
+
+        public static int GetActiveDdaBonusStartingCoins(string sceneOrLevelId, EndlessModeId? activeEndlessMode = null)
+        {
+            int streak = activeEndlessMode.HasValue
+                ? GetEndlessLossStreak(activeEndlessMode.Value)
+                : GetLevelLossStreak(sceneOrLevelId);
+            if (streak <= 0) return 0;
+            return Mathf.Clamp(streak, 0, 4) * 35;
         }
 
         public static int GetLevelDefeatCount(string levelIdOrSceneName)
@@ -421,9 +463,16 @@ namespace Crystalforge.Gameplay.Progression
             if (endedInDefeat)
             {
                 rec.defeatCount = Mathf.Max(0, rec.defeatCount) + 1;
+                rec.lossStreak = Mathf.Max(0, rec.lossStreak) + 1;
                 int maxTier = Mathf.Max(1, Config.DefeatReductionTierCount);
-                rec.appliedDefeatReductionTier = Mathf.Clamp(rec.defeatCount, 1, maxTier);
+                rec.appliedDefeatReductionTier = Mathf.Clamp(rec.lossStreak, 1, maxTier);
                 rec.appliedDefeatReductionFraction = Config.GetDefeatWeightReductionForTier(rec.appliedDefeatReductionTier);
+            }
+            else
+            {
+                rec.lossStreak = 0;
+                rec.appliedDefeatReductionTier = 0;
+                rec.appliedDefeatReductionFraction = 0f;
             }
 
             if (persistImmediately)

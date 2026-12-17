@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 2
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 25
+  temporaryMaxHealth: 30
   temporaryDefense: 0
-  temporaryMoveSpeed: 4.8
+  temporaryMoveSpeed: 4.4
   tbdDesignNotes: 'PROVISIONAL ACT II (TBD): Low HP (25), Very Fast (4.8), DEF (0). Locks off-path tower (18 dmg) or path Barrack (36 dmg) within 4.5u.'
   plannedAbilities: 64
   plannedMaxPhaseThroughPerJourney: 0

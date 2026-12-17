@@ -17,11 +17,11 @@ MonoBehaviour:
   towerLevel: 1
   prefab: {fileID: 5789782301902835321, guid: 8d6acb0dff2c5b542a0c75d84c827e86, type: 3}
   costIsPrototypePlaceholder: 1
-  purchaseCost: 95
-  overridePrefabCombatStats: 0
-  attackDamage: 3
-  attackInterval: 1.5
-  attackRange: 3
+  purchaseCost: 110
+  overridePrefabCombatStats: 1
+  attackDamage: 8
+  attackInterval: 0.35
+  attackRange: 5.5
   projectileSpeed: 0
   targetingPriority: 0
   placementSurface: 1
@@ -89,6 +89,95 @@ MonoBehaviour:
     overdriveAttackSpeedMultiplier: 1.75
     overdriveBaseDuration: 3.5
     overdrivePlusDuration: 6
+  isSandbinderTower: 0
+  sandbinderSettings:
+    isProvisionalPrototype: 1
+    sandBoltSlowFraction: 0.2
+    sandBoltSlowDuration: 1.2
+    maxSlowCapFraction: 0.5
+    quicksandUnlockLevel: 2
+    quicksandPlusUnlockLevel: 4
+    quicksandCooldown: 7.5
+    quicksandBaseRadius: 2.4
+    quicksandPlusRadius: 3.4
+    quicksandBaseDuration: 4
+    quicksandPlusDuration: 6.5
+    quicksandSlowFraction: 0.35
+    quicksandSlowDuration: 1.2
+    quicksandDamagePerTick: 3
+    quicksandTickInterval: 0.8
+    sandburstUnlockLevel: 3
+    sandburstPlusUnlockLevel: 5
+    sandburstCooldown: 4
+    sandburstBaseMainDamage: 24
+    sandburstPlusMainDamage: 40
+    sandburstBaseAoEDamage: 10
+    sandburstPlusAoEDamage: 16
+    sandburstBaseAoERadius: 2
+    sandburstPlusAoERadius: 3.2
+  isStormcallerTower: 0
+  stormcallerSettings:
+    isProvisionalPrototype: 1
+    attackRange: 6
+    attackInterval: 1.25
+    primaryLightningDamage: 12
+    chainTargetsCount: 1
+    chainSearchRadius: 3.5
+    chainDamageMultiplier: 0.65
+    stormMarkUnlockLevel: 2
+    stormMarkPlusUnlockLevel: 4
+    stormMarkBaseDamage: 10
+    stormMarkPlusDamage: 18
+    stormMarkBaseAoERadius: 2
+    stormMarkPlusAoERadius: 3.2
+    overloadUnlockLevel: 3
+    overloadPlusUnlockLevel: 5
+    overloadBaseAttacksRequired: 5
+    overloadPlusAttacksRequired: 3
+    overloadBurstDamage: 26
+    overloadBurstRadius: 3.5
+  isSoulSiphonTower: 0
+  soulSiphonSettings:
+    isProvisionalPrototype: 1
+    soulCollectRadius: 6.5
+    maxSoulEnergy: 100
+    energyPerEnemyDeath: 20
+    baseShotEnergyCost: 15
+    efficientShotEnergyCost: 10
+    soulBonusShotDamage: 8
+    soulReserveUnlockLevel: 2
+    soulEfficiencyPlusUnlockLevel: 4
+    collectionEfficiencyMultiplier: 1.25
+    buffShareRadius: 5
+    buffShareCooldown: 4
+    baseBuffShareEnergyCost: 20
+    efficientBuffShareEnergyCost: 12
+    sharedDamageBuffMultiplier: 1.25
+    sharedDamageBuffDuration: 4
+    soulReleaseUnlockLevel: 3
+    soulReleasePlusUnlockLevel: 5
+    soulReleaseBaseDamage: 30
+    soulReleasePlusDamage: 50
+    soulReleaseBaseRadius: 3.5
+    soulReleasePlusRadius: 5
+  isCrystalBeaconTower: 0
+  crystalBeaconSettings:
+    isProvisionalPrototype: 1
+    auraRadius: 5
+    rangeBonusUnits: 1.2
+    auraRefreshInterval: 0.25
+    auraBuffDuration: 0.6
+    harmonicFieldUnlockLevel: 2
+    harmonicFieldPlusUnlockLevel: 4
+    harmonicBaseSpeedMultiplier: 1.2
+    harmonicPlusSpeedMultiplier: 1.35
+    prismaticSurgeUnlockLevel: 3
+    prismaticSurgePlusUnlockLevel: 5
+    prismaticDamageMultiplier: 1.3
+    prismaticBaseDuration: 3.5
+    prismaticPlusDuration: 5.5
+    prismaticBaseCooldown: 9
+    prismaticPlusCooldown: 6
   upgradeTiers:
   - targetLevel: 2
     tierLabel: Lv2 - Ground Breaker (TBD)
@@ -121,6 +210,29 @@ MonoBehaviour:
     unlocksGroundBreakerPlus: 0
     unlocksOverdrive: 0
     unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 3
     tierLabel: Lv3 - Overdrive (TBD)
     isProvisionalPrototype: 1
@@ -152,6 +264,29 @@ MonoBehaviour:
     unlocksGroundBreakerPlus: 0
     unlocksOverdrive: 1
     unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 4
     tierLabel: Lv4 - Ground Breaker+ (TBD)
     isProvisionalPrototype: 1
@@ -183,6 +318,29 @@ MonoBehaviour:
     unlocksGroundBreakerPlus: 1
     unlocksOverdrive: 0
     unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 5
     tierLabel: Lv5 - Overdrive+ (TBD)
     isProvisionalPrototype: 1
@@ -214,6 +372,29 @@ MonoBehaviour:
     unlocksGroundBreakerPlus: 0
     unlocksOverdrive: 0
     unlocksOverdrivePlus: 1
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   cannonBlastConfig:
     isProvisionalPrototype: 1
     enabledOnTower: 0

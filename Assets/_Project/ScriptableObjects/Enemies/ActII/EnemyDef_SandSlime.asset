@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 1
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 35
+  temporaryMaxHealth: 42
   temporaryDefense: 5
-  temporaryMoveSpeed: 3
+  temporaryMoveSpeed: 2.9
   tbdDesignNotes: 'PROVISIONAL ACT II (TBD): Low HP (35), Medium Speed (3.0), Small DEF (5).'
   plannedAbilities: 0
   plannedMaxPhaseThroughPerJourney: 0

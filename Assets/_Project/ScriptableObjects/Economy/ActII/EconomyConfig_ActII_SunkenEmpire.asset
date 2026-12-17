@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Act II Sunken Empire Economy (PROVISIONAL / TBD)
   valuesAreTbd: 1
   tbdNotes: 'PROVISIONAL ACT II ECONOMY (TBD): Starting=120, Act II enemy kill rewards + 15-wave escalating clear rewards. Tunable in Inspector.'
-  startingCoins: 120
-  defaultEnemyKillReward: 8
+  startingCoins: 180
+  defaultEnemyKillReward: 11
   enemyKillRewardOverrides:
   - enemyType: 6
     coins: 6
@@ -35,7 +35,7 @@ MonoBehaviour:
     coins: 18
   - enemyType: 13
     coins: 120
-  defaultWaveClearReward: 25
+  defaultWaveClearReward: 45
   waveClearRewardOverrides:
   - waveIndex: 0
     coins: 25

@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 15
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 500
-  temporaryDefense: 30
-  temporaryMoveSpeed: 1.4
+  temporaryMaxHealth: 580
+  temporaryDefense: 25
+  temporaryMoveSpeed: 1.35
   tbdDesignNotes: 'Approved Act I Boss values: HP=500, Speed=1.4, DEF=30. Abilities: Call of the Trunks (2 Trunks, 15s CD, max 4 living, 0 Coins) & Root Emergence (3 roots on stop, 10 dmg, 8s duration, max 6 active).'
   plannedAbilities: 6
   plannedMaxPhaseThroughPerJourney: 0

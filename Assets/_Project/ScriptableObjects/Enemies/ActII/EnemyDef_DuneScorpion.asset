@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 3
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 65
-  temporaryDefense: 15
-  temporaryMoveSpeed: 3.8
+  temporaryMaxHealth: 78
+  temporaryDefense: 14
+  temporaryMoveSpeed: 3.6
   tbdDesignNotes: Provisional Act II stats (TBD). Group 1-2. Stops to attack towers in range and resumes safely when target leaves/dies.
   plannedAbilities: 128
   plannedMaxPhaseThroughPerJourney: 0

@@ -21,11 +21,11 @@ MonoBehaviour:
   leakDamage: 1
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 1
-  spawnWeightCost: 1
+  spawnWeightCost: 3
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 65
-  temporaryDefense: 0
-  temporaryMoveSpeed: 2.8
+  temporaryMaxHealth: 68
+  temporaryDefense: 6
+  temporaryMoveSpeed: 2.6
   tbdDesignNotes: 'GDD tier: Medium HP, Medium Speed, No DEF. Numeric HP/Speed are temporary TBD placeholders.'
   plannedAbilities: 0
   plannedMaxPhaseThroughPerJourney: 0

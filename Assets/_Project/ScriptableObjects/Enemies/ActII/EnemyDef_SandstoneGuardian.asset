@@ -18,14 +18,14 @@ MonoBehaviour:
   act: 2
   roleSummary: "Act II splitter tank \u2014 high HP, small DEF, slower than Golem; splits into 3 non-splitting children (1/4 HP, 1/3 dmg, 0 DEF) on death."
   prefab: {fileID: 2491244963694530211, guid: e52562c3d3d7990459fbbe1df21681fd, type: 3}
-  leakDamage: 1
+  leakDamage: 2
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 0
   spawnWeightCost: 5
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 140
-  temporaryDefense: 10
-  temporaryMoveSpeed: 1.4
+  temporaryMaxHealth: 175
+  temporaryDefense: 18
+  temporaryMoveSpeed: 1.45
   tbdDesignNotes: 'PROVISIONAL ACT II (TBD): High HP (140), Small DEF (10), Speed (1.4 < Golem 1.6). Splits into 3 children on death (35 HP, 1/3 dmg, 0 DEF, no further split).'
   plannedAbilities: 8
   plannedMaxPhaseThroughPerJourney: 0

@@ -17,11 +17,11 @@ MonoBehaviour:
   towerLevel: 1
   prefab: {fileID: 7602300345351665627, guid: f3e9655f37fd52b45a52d7aaed3b783c, type: 3}
   costIsPrototypePlaceholder: 1
-  purchaseCost: 90
+  purchaseCost: 135
   overridePrefabCombatStats: 1
-  attackDamage: 7
-  attackInterval: 1
-  attackRange: 8
+  attackDamage: 16
+  attackInterval: 0.85
+  attackRange: 10.5
   projectileSpeed: 16
   targetingPriority: 0
   placementSurface: 0

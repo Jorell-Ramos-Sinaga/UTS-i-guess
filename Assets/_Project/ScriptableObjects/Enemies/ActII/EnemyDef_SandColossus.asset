@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 18
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 620
+  temporaryMaxHealth: 780
   temporaryDefense: 28
-  temporaryMoveSpeed: 1.1
+  temporaryMoveSpeed: 1.15
   tbdDesignNotes: Provisional Act II Boss stats (TBD). Leak damage 7. Spawns 3 Sandstorms, Buried Summoning (up to 4), Crushing Sand Bolt (damage + slow).
   plannedAbilities: 3584
   plannedMaxPhaseThroughPerJourney: 0

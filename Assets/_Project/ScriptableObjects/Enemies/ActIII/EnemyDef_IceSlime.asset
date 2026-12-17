@@ -23,7 +23,7 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 1
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 40
+  temporaryMaxHealth: 52
   temporaryDefense: 10
   temporaryMoveSpeed: 2.8
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Group 2-6, HP=40, DEF=10, Speed=2.8. Splits into 2 children (1/4 HP = 10, DEF=5) on death.'

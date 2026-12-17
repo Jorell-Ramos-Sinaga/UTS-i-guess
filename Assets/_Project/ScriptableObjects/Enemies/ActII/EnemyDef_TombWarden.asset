@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 0
   spawnWeightCost: 4
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 85
-  temporaryDefense: 8
-  temporaryMoveSpeed: 2.6
+  temporaryMaxHealth: 105
+  temporaryDefense: 10
+  temporaryMoveSpeed: 2.5
   tbdDesignNotes: 'PROVISIONAL ACT II (TBD): Medium HP (85), Low DEF (8), Speed (2.6). Heals 24 HP pool within 4.5u every 5.0s with overflow redistribution.'
   plannedAbilities: 32
   plannedMaxPhaseThroughPerJourney: 0

@@ -23,9 +23,9 @@ MonoBehaviour:
   canBeSummonedByBoss: 1
   spawnWeightCost: 3
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 75
-  temporaryDefense: 5
-  temporaryMoveSpeed: 3
+  temporaryMaxHealth: 90
+  temporaryDefense: 8
+  temporaryMoveSpeed: 3.1
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): Safely pulls furthest-back non-boss enemy along path on death.'
   plannedAbilities: 65536
   plannedMaxPhaseThroughPerJourney: 0

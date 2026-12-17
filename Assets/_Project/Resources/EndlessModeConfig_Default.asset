@@ -13,11 +13,22 @@ MonoBehaviour:
   m_Name: EndlessModeConfig_Default
   m_EditorClassIdentifier: Assembly-CSharp::Crystalforge.Gameplay.Endless.EndlessModeConfig
   isPrototypeTbd: 0
-  baseWaveWeight: 18
-  weightIncreasePerWave: 5
+  baseWaveWeight: 40
+  endlessTier1BaseWeight: 40
+  endlessTier2BaseWeight: 60
+  endlessTier3BaseWeight: 80
+  weightIncreasePerWave: 6
   reliefDipEveryNWaves: 4
-  reliefDipMultiplier: 0.78
+  reliefDipMultiplier: 0.8
+  startingPedestalCount: 12
+  minPedestalCount: 5
+  reliefDipEveryNShifts: 4
+  shiftReliefWeightMultiplier: 0.82
+  minPathLengthTiles: 25
   minBranchCount: 1
   maxBranchCount: 4
-  branchWeightBonusPerExtraBranch: 0.25
-  mapRotationEveryNWaves: 3
+  branchWeightBonusPerExtraBranch: 0.22
+  minMapShiftWaves: 10
+  maxMapShiftWaves: 20
+  shiftWeightBonusPerShift: 15
+  mapRotationEveryNWaves: 10

@@ -18,13 +18,13 @@ MonoBehaviour:
   act: 1
   roleSummary: "Slow stone tank \u2014 single unit with high HP and no special DEF/Shield."
   prefab: {fileID: 4313504814373743409, guid: 1b275a96813233149a46ee1804f89f78, type: 3}
-  leakDamage: 1
+  leakDamage: 2
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 0
   spawnWeightCost: 5
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 120
-  temporaryDefense: 0
+  temporaryMaxHealth: 135
+  temporaryDefense: 12
   temporaryMoveSpeed: 1.6
   tbdDesignNotes: 'GDD tier: High HP, Slow Speed, No DEF. Numeric HP/Speed are temporary TBD placeholders.'
   plannedAbilities: 0

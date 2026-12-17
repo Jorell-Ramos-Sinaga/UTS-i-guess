@@ -654,6 +654,7 @@ namespace Crystalforge.Gameplay.UI
         public bool TryClickLevelButton(string levelIdOrSceneName)
         {
             if (string.IsNullOrEmpty(levelIdOrSceneName)) return false;
+            if (EndlessModeSessionController.IsSessionActive) EndlessModeSessionController.EndSession(false);
 
             List<CampaignLevelNodeState> nodes = GetCampaignLevelNodes();
             for (int i = 0; i < nodes.Count; i++)

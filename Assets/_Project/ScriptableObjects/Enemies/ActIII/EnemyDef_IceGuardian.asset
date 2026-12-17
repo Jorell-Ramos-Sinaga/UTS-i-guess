@@ -18,14 +18,14 @@ MonoBehaviour:
   act: 3
   roleSummary: Act III armored guardian with higher DEF than Sandstone Guardian; splits into 3 children on death.
   prefab: {fileID: 6641468099252885789, guid: 81e4289024ca1104799cff77e8a0cd5f, type: 3}
-  leakDamage: 1
+  leakDamage: 2
   spawnGroupSizeRange: {x: 1, y: 1}
   canBeSummonedByBoss: 0
   spawnWeightCost: 6
   statsAreTemporaryTbd: 1
-  temporaryMaxHealth: 160
+  temporaryMaxHealth: 210
   temporaryDefense: 25
-  temporaryMoveSpeed: 1.3
+  temporaryMoveSpeed: 1.35
   tbdDesignNotes: 'PROVISIONAL ACT III (TBD): HP=160, DEF=25 (> SandstoneGuardian 10), Speed=1.3. Splits into 3 children (1/4 HP = 40, 1/3 dmg, DEF=10) on death.'
   plannedAbilities: 8
   plannedMaxPhaseThroughPerJourney: 0

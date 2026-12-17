@@ -68,6 +68,7 @@ namespace Crystalforge.Gameplay.Enemies
         private bool iceBombHasDetonated;
         private bool iceBombDeathSlowApplied;
         private int lastIceBombDeathSlowCount;
+        private GameObject iceBombTelegraphVisual;
 
         // Part 2: CrystalAnchor
         private bool anchorSpawnedOnDeath;
@@ -103,6 +104,8 @@ namespace Crystalforge.Gameplay.Enemies
         public int WardenAttackCount => wardenAttackCount;
         public int WardenHealCount => wardenHealCount;
 
+        public TowerBase IceBombLockedTower => iceBombLockedTower;
+        public bool IsIceBombTargetingOffPathTower => iceBombLockedTower != null && iceBombLockedIsOffPath;
         public bool IceBombHasDetonated => iceBombHasDetonated;
         public int LastIceBombDeathSlowCount => lastIceBombDeathSlowCount;
 
@@ -338,9 +341,17 @@ namespace Crystalforge.Gameplay.Enemies
 
         private void UpdateIceSkeletonBombBehavior()
         {
+            // Cleanly recover path movement if a previously locked tower was demolished/destroyed
+            if (iceBombLockedTower != null && (!iceBombLockedTower.gameObject.activeInHierarchy))
+            {
+                ClearIceBombLockAndResumePath();
+            }
+
             if (iceBombLockedTower == null)
             {
-                float detRSqr = definition.BombDetectionRadius * definition.BombDetectionRadius;
+                // Generous detection radius on widened CellSize=2.60 arenas so off-path pedestal towers are actively targeted
+                float detR = Mathf.Max(definition.BombDetectionRadius, 9.5f);
+                float detRSqr = detR * detR;
                 TowerBase[] allTowers = FindObjectsByType<TowerBase>(FindObjectsSortMode.None);
                 TowerBase bestOff = null; float bestOffD = float.MaxValue;
                 TowerBase bestBar = null; float bestBarD = float.MaxValue;
@@ -349,12 +360,14 @@ namespace Crystalforge.Gameplay.Enemies
                 for (int i = 0; i < allTowers.Length; i++)
                 {
                     TowerBase t = allTowers[i];
-                    if (t == null || !t.HasOccupiedCell || t.Definition == null) continue;
+                    if (t == null || !t.gameObject.activeInHierarchy || t.Definition == null) continue;
                     Vector3 diff = t.transform.position - myPos;
                     float dSqr = diff.x * diff.x + diff.z * diff.z;
                     if (dSqr > detRSqr) continue;
 
-                    if (!t.Definition.IsBarrackTower)
+                    bool isOffPathSideTower = t.Definition.PlacementSurface == TowerPlacementSurface.BuildableGround
+                        || !t.Definition.IsBarrackTower;
+                    if (isOffPathSideTower)
                     {
                         if (dSqr < bestOffD) { bestOffD = dSqr; bestOff = t; }
                     }
@@ -365,8 +378,18 @@ namespace Crystalforge.Gameplay.Enemies
                     }
                 }
 
-                if (bestOff != null) { iceBombLockedTower = bestOff; iceBombLockedIsOffPath = true; }
-                else if (bestBar != null) { iceBombLockedTower = bestBar; iceBombLockedIsOffPath = false; }
+                if (bestOff != null)
+                {
+                    iceBombLockedTower = bestOff;
+                    iceBombLockedIsOffPath = true;
+                    EnsureIceBombTelegraph();
+                }
+                else if (bestBar != null)
+                {
+                    iceBombLockedTower = bestBar;
+                    iceBombLockedIsOffPath = false;
+                    EnsureIceBombTelegraph();
+                }
             }
 
             if (iceBombLockedTower == null) return;
@@ -374,22 +397,31 @@ namespace Crystalforge.Gameplay.Enemies
             CfBarrackTower lockedBarrack = iceBombLockedTower.GetComponent<CfBarrackTower>();
             if (lockedBarrack != null && !lockedBarrack.IsAlive)
             {
-                iceBombLockedTower = null;
+                ClearIceBombLockAndResumePath();
                 return;
             }
 
+            // Divert off the walkable path to rush directly toward the locked tower
             if (enemyBase.Movement != null)
             {
                 if (enemyBase.Movement.IsMoving) enemyBase.Movement.StopMovement();
                 if (enemyBase.Movement.enabled) enemyBase.Movement.enabled = false;
             }
 
+            // Pulse telegraph ring while charging toward off-path tower
+            if (iceBombTelegraphVisual != null)
+            {
+                float pulse = 1.0f + Mathf.Sin(Time.time * 12f) * 0.18f;
+                iceBombTelegraphVisual.transform.localScale = new Vector3(2.4f * pulse, 0.08f, 2.4f * pulse);
+            }
+
             Vector3 tPos = new Vector3(iceBombLockedTower.transform.position.x, transform.position.y, iceBombLockedTower.transform.position.z);
             Vector3 toTarget = tPos - transform.position;
             float dist = toTarget.magnitude;
-            float speed = enemyBase.Stats != null ? enemyBase.Stats.MoveSpeed : definition.MoveSpeed;
+            float speed = (enemyBase.Stats != null ? enemyBase.Stats.MoveSpeed : definition.MoveSpeed) * 1.15f;
+            float triggerRange = Mathf.Max(definition.BombTriggerRange, 1.85f);
 
-            if (dist <= definition.BombTriggerRange)
+            if (dist <= triggerRange)
             {
                 DetonateIceBomb(lockedBarrack);
                 return;
@@ -403,18 +435,87 @@ namespace Crystalforge.Gameplay.Enemies
             }
         }
 
+        private void ClearIceBombLockAndResumePath()
+        {
+            iceBombLockedTower = null;
+            iceBombLockedIsOffPath = false;
+            if (iceBombTelegraphVisual != null)
+            {
+                Destroy(iceBombTelegraphVisual);
+                iceBombTelegraphVisual = null;
+            }
+            if (enemyBase != null && enemyBase.Movement != null && !enemyBase.Movement.enabled)
+            {
+                enemyBase.Movement.enabled = true;
+            }
+        }
+
+        private void EnsureIceBombTelegraph()
+        {
+            if (iceBombTelegraphVisual != null) return;
+            iceBombTelegraphVisual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            iceBombTelegraphVisual.name = "IceBomb_OffPathTelegraph";
+            iceBombTelegraphVisual.transform.SetParent(transform, false);
+            iceBombTelegraphVisual.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            iceBombTelegraphVisual.transform.localScale = new Vector3(2.4f, 0.08f, 2.4f);
+            var col = iceBombTelegraphVisual.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            var mr = iceBombTelegraphVisual.GetComponent<MeshRenderer>();
+            if (mr != null)
+            {
+                var mat = new Material(Shader.Find("Sprites/Default"));
+                mat.color = new Color(0.20f, 0.90f, 1.00f, 0.55f);
+                mr.material = mat;
+            }
+        }
+
         private void DetonateIceBomb(CfBarrackTower barrack)
         {
             if (iceBombHasDetonated) return;
             iceBombHasDetonated = true;
 
             float directDmg = iceBombLockedIsOffPath ? definition.BombOffPathTowerDamage : definition.BombPathTowerDamage;
-            if (!iceBombLockedIsOffPath && barrack != null && barrack.IsAlive)
+            if (barrack != null && barrack.IsAlive)
             {
                 barrack.TakeDamage(directDmg);
             }
 
-            // Apply area slow (without additional blast damage)
+            // Explicitly disrupt locked off-path tower immediately (in addition to area frost burst)
+            if (iceBombLockedTower != null)
+            {
+                var combat = iceBombLockedTower.GetComponent<TowerCombatController>();
+                if (combat != null)
+                {
+                    combat.ApplyTemporaryAttackSlow(
+                        Mathf.Clamp(definition.IceBombSlowMultiplier, 0.25f, 0.75f),
+                        Mathf.Max(definition.IceBombSlowDuration, 4.0f));
+                }
+            }
+
+            // Spawn crisp transient frost blast ring VFX
+            var burst = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            burst.name = "VFX_IceBombBlast";
+            burst.transform.position = new Vector3(transform.position.x, 0.14f, transform.position.z);
+            float blastR = Mathf.Max(definition.IceBombDeathSlowRadius, 5.5f) * 1.4f;
+            burst.transform.localScale = new Vector3(blastR, 0.10f, blastR);
+            var bCol = burst.GetComponent<Collider>();
+            if (bCol != null) Destroy(bCol);
+            var bMr = burst.GetComponent<MeshRenderer>();
+            if (bMr != null)
+            {
+                var mat = new Material(Shader.Find("Sprites/Default"));
+                mat.color = new Color(0.32f, 0.94f, 1.00f, 0.45f);
+                bMr.material = mat;
+            }
+            Destroy(burst, 0.55f);
+
+            if (iceBombTelegraphVisual != null)
+            {
+                Destroy(iceBombTelegraphVisual);
+                iceBombTelegraphVisual = null;
+            }
+
+            // Apply area frost slow to all nearby towers & clean up enemy without soft-locking waves
             ApplyIceBombDeathAreaSlow();
             enemyBase.Despawn();
         }
@@ -424,7 +525,7 @@ namespace Crystalforge.Gameplay.Enemies
             if (iceBombDeathSlowApplied || definition == null) return 0;
             iceBombDeathSlowApplied = true;
 
-            float r = definition.IceBombDeathSlowRadius;
+            float r = Mathf.Max(definition.IceBombDeathSlowRadius, 5.5f);
             float rSqr = r * r;
             Vector3 myPos = transform.position;
             TowerBase[] allTowers = FindObjectsByType<TowerBase>(FindObjectsSortMode.None);
@@ -433,7 +534,7 @@ namespace Crystalforge.Gameplay.Enemies
             for (int i = 0; i < allTowers.Length; i++)
             {
                 TowerBase t = allTowers[i];
-                if (t == null || !t.HasOccupiedCell) continue;
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
                 Vector3 diff = t.transform.position - myPos;
                 if (diff.x * diff.x + diff.z * diff.z > rSqr) continue;
 

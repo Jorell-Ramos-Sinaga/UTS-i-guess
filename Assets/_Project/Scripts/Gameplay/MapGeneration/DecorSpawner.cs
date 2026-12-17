@@ -121,10 +121,19 @@ public class DecorSpawner : MonoBehaviour
         }
         keyCells.Add(generator.BaseCell);
 
-        // 3. Cari semua sel MapCell.Empty yang memenuhi syarat (di luar decorClearRadius)
+        // 3. Kumpulkan sel MapCell.Empty yang valid ke dalam 4x3 sektor stratifikasi
+        //    dengan hard exclusion untuk Path (+1 sel margin), Spawn, Base, dan Pedestal/BuildNode!
         int width = generator.Grid.GetLength(0);
         int height = generator.Grid.GetLength(1);
-        List<Vector2Int> eligibleCells = new List<Vector2Int>();
+        int safeEndpointClear = Mathf.Max(decorClearRadius, 3);
+        const int sectorCols = 4;
+        const int sectorRows = 3;
+        int totalSectors = sectorCols * sectorRows;
+        var sectorBuckets = new List<Vector2Int>[totalSectors];
+        for (int s = 0; s < totalSectors; s++) sectorBuckets[s] = new List<Vector2Int>();
+
+        var activePedestals = FindObjectsByType<Crystalforge.Gameplay.Towers.TowerPedestalSlot>(FindObjectsSortMode.None);
+        int eligibleTotal = 0;
 
         for (int x = 0; x < width; x++)
         {
@@ -132,107 +141,151 @@ public class DecorSpawner : MonoBehaviour
             {
                 if (generator.Grid[x, y] != MapCell.Empty) continue;
 
-                // Cek jarak ke seluruh titik spawn dan base
+                // Hard exclusion: jangan tepat menempel pada sel Path (safety margin 1 sel agar kanopi/batu tidak menembus jalan)
+                bool touchesPath = false;
+                for (int dx = -1; dx <= 1 && !touchesPath; dx++)
+                {
+                    int nx = x + dx;
+                    if (nx < 0 || nx >= width) continue;
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        int ny = y + dy;
+                        if (ny < 0 || ny >= height) continue;
+                        if (generator.Grid[nx, ny] == MapCell.Path) { touchesPath = true; break; }
+                    }
+                }
+                if (touchesPath) continue;
+
+                // Hard exclusion: jarak aman dari semua Spawn dan Base
                 bool tooCloseToKey = false;
                 for (int k = 0; k < keyCells.Count; k++)
                 {
                     int dx = Mathf.Abs(x - keyCells[k].x);
                     int dy = Mathf.Abs(y - keyCells[k].y);
-                    if (Mathf.Max(dx, dy) <= decorClearRadius)
+                    if (Mathf.Max(dx, dy) <= safeEndpointClear)
                     {
                         tooCloseToKey = true;
                         break;
                     }
                 }
+                if (tooCloseToKey) continue;
 
-                if (!tooCloseToKey)
+                // Hard exclusion: jarak aman dari stone pedestal aktif agar tetap bersih & mudah diklik
+                Vector3 cellWorld = generator.CellToWorld(x, y);
+                bool tooCloseToPedestal = false;
+                for (int p = 0; p < activePedestals.Length; p++)
                 {
-                    eligibleCells.Add(new Vector2Int(x, y));
+                    var ped = activePedestals[p];
+                    if (ped != null && ped.gameObject.activeInHierarchy &&
+                        Vector2.Distance(new Vector2(cellWorld.x, cellWorld.z), new Vector2(ped.transform.position.x, ped.transform.position.z)) < 3.0f)
+                    {
+                        tooCloseToPedestal = true;
+                        break;
+                    }
                 }
+                if (tooCloseToPedestal) continue;
+
+                int scCol = Mathf.Clamp((x * sectorCols) / Mathf.Max(1, width), 0, sectorCols - 1);
+                int scRow = Mathf.Clamp((y * sectorRows) / Mathf.Max(1, height), 0, sectorRows - 1);
+                sectorBuckets[scRow * sectorCols + scCol].Add(new Vector2Int(x, y));
+                eligibleTotal++;
             }
         }
 
-        if (eligibleCells.Count == 0)
+        if (eligibleTotal == 0)
         {
             Debug.LogWarning("[DecorSpawner] Tidak ada sel Empty yang layak untuk dekorasi.");
             return;
         }
 
-        // 4. Fisher-Yates Shuffle pada sel layak menggunakan RNG mandiri
-        for (int i = eligibleCells.Count - 1; i > 0; i--)
+        // 4. Fisher-Yates Shuffle mandiri di dalam tiap sektor 4x3
+        for (int s = 0; s < totalSectors; s++)
         {
-            int j = rng.Next(i + 1);
-            Vector2Int temp = eligibleCells[i];
-            eligibleCells[i] = eligibleCells[j];
-            eligibleCells[j] = temp;
+            var bucket = sectorBuckets[s];
+            for (int i = bucket.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                Vector2Int temp = bucket[i];
+                bucket[i] = bucket[j];
+                bucket[j] = temp;
+            }
         }
 
-        // 5. Target jumlah dekorasi berdasarkan decorDensity
-        int targetCount = Mathf.Clamp(Mathf.RoundToInt(eligibleCells.Count * decorDensity), 1, eligibleCells.Count);
+        // 5. Penempatan merata round-robin di seluruh 12 sektor (anti-clumping di satu sisi)
+        int targetCount = Mathf.Clamp(Mathf.RoundToInt(eligibleTotal * decorDensity), 1, eligibleTotal);
+        int maxPerSector = Mathf.Max(1, Mathf.CeilToInt((float)targetCount / totalSectors));
 
         List<Vector2Int> placedCells = new List<Vector2Int>();
         Dictionary<string, int> stats = new Dictionary<string, int>();
         int skippedCount = 0;
+        int[] sectorCursors = new int[totalSectors];
+        int[] sectorPlaced = new int[totalSectors];
 
-        for (int i = 0; i < eligibleCells.Count && placedCells.Count < targetCount; i++)
+        for (int round = 0; round < maxPerSector && placedCells.Count < targetCount; round++)
         {
-            Vector2Int candidate = eligibleCells[i];
-
-            // Cek jarak minimal terhadap dekorasi yang sudah ditempatkan
-            bool spacingConflict = false;
-            for (int p = 0; p < placedCells.Count; p++)
+            bool placedAnyThisRound = false;
+            for (int s = 0; s < totalSectors && placedCells.Count < targetCount; s++)
             {
-                int dx = Mathf.Abs(candidate.x - placedCells[p].x);
-                int dy = Mathf.Abs(candidate.y - placedCells[p].y);
-                if (Mathf.Max(dx, dy) < decorMinSpacing)
+                if (sectorPlaced[s] >= maxPerSector) continue;
+                var bucket = sectorBuckets[s];
+                while (sectorCursors[s] < bucket.Count)
                 {
-                    spacingConflict = true;
+                    Vector2Int candidate = bucket[sectorCursors[s]++];
+
+                    bool spacingConflict = false;
+                    for (int p = 0; p < placedCells.Count; p++)
+                    {
+                        int dx = Mathf.Abs(candidate.x - placedCells[p].x);
+                        int dy = Mathf.Abs(candidate.y - placedCells[p].y);
+                        if (Mathf.Max(dx, dy) < decorMinSpacing)
+                        {
+                            spacingConflict = true;
+                            break;
+                        }
+                    }
+
+                    if (spacingConflict)
+                    {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    DecorEntry selectedEntry = SelectWeightedEntry(decorEntries, totalWeight, rng);
+                    if (selectedEntry == null || selectedEntry.prefab == null) continue;
+
+                    Vector3 worldPos = generator.CellToWorld(candidate.x, candidate.y);
+                    worldPos.y += selectedEntry.yOffset;
+
+                    float yaw = selectedEntry.randomYaw ? (float)(rng.NextDouble() * 360.0) : 0f;
+                    Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+
+                    GameObject decorObj = Instantiate(selectedEntry.prefab, worldPos, rotation, decorParent);
+                    string entryName = string.IsNullOrEmpty(selectedEntry.name) ? selectedEntry.prefab.name : selectedEntry.name;
+                    decorObj.name = $"{entryName}_{candidate.x}_{candidate.y}";
+
+                    float t = (float)rng.NextDouble();
+                    float scale = Mathf.Lerp(selectedEntry.scaleRange.x, selectedEntry.scaleRange.y, t);
+                    decorObj.transform.localScale = selectedEntry.prefab.transform.localScale * scale;
+
+                    if (disableColliders)
+                    {
+                        Collider[] colliders = decorObj.GetComponentsInChildren<Collider>();
+                        for (int c = 0; c < colliders.Length; c++)
+                        {
+                            colliders[c].enabled = false;
+                        }
+                    }
+
+                    placedCells.Add(candidate);
+                    sectorPlaced[s]++;
+                    placedAnyThisRound = true;
+
+                    if (!stats.ContainsKey(entryName)) stats[entryName] = 0;
+                    stats[entryName]++;
                     break;
                 }
             }
-
-            if (spacingConflict)
-            {
-                skippedCount++;
-                continue;
-            }
-
-            // Pilih dekorasi berdasarkan bobot
-            DecorEntry selectedEntry = SelectWeightedEntry(decorEntries, totalWeight, rng);
-            if (selectedEntry == null || selectedEntry.prefab == null) continue;
-
-            // Hitung posisi dunia
-            Vector3 worldPos = generator.CellToWorld(candidate.x, candidate.y);
-            worldPos.y += selectedEntry.yOffset;
-
-            // Hitung rotasi acak
-            float yaw = selectedEntry.randomYaw ? (float)(rng.NextDouble() * 360.0) : 0f;
-            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
-
-            // Spawn objek dekorasi
-            GameObject decorObj = Instantiate(selectedEntry.prefab, worldPos, rotation, decorParent);
-            string entryName = string.IsNullOrEmpty(selectedEntry.name) ? selectedEntry.prefab.name : selectedEntry.name;
-            decorObj.name = $"{entryName}_{candidate.x}_{candidate.y}";
-
-            // Skala acak
-            float t = (float)rng.NextDouble();
-            float scale = Mathf.Lerp(selectedEntry.scaleRange.x, selectedEntry.scaleRange.y, t);
-            decorObj.transform.localScale = selectedEntry.prefab.transform.localScale * scale;
-
-            // Nonaktifkan collider jika diminta agar tidak menghalangi klik raycast BuildNode
-            if (disableColliders)
-            {
-                Collider[] colliders = decorObj.GetComponentsInChildren<Collider>();
-                for (int c = 0; c < colliders.Length; c++)
-                {
-                    colliders[c].enabled = false;
-                }
-            }
-
-            placedCells.Add(candidate);
-
-            if (!stats.ContainsKey(entryName)) stats[entryName] = 0;
-            stats[entryName]++;
+            if (!placedAnyThisRound) break;
         }
 
         lastSpawnedCount = placedCells.Count;

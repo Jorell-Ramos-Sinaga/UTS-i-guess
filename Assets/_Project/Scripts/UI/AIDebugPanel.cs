@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using Crystalforge.Gameplay;
 using Crystalforge.Gameplay.Base;
 using Crystalforge.Gameplay.CameraSystem;
 using Crystalforge.Gameplay.Economy;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Enemies;
 using Crystalforge.Gameplay.Map;
 using Crystalforge.Gameplay.Progression;
@@ -15,11 +18,13 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Upgraded AI Debug & PCG Control Center (F1):
-/// - Press F1 or click [AI Debug: ON/OFF (F1)] on any gameplay map to open the clean 5-tab panel:
-///   [Visuals & Path] [PCG & Pedestals] [Waves & AI] [Economy & Base] [Sim & Combat]
-/// - Includes real Game-View runtime overlays: Show Path (routes + waypoints + spawns + base)
-///   and Show Tower Attack Range Rings.
+/// Final Polished AI Debug & PCG Control Center (F1):
+/// - Solid non-transparent dark UI background (alpha = 1.0) with crisp borders & high contrast over all biomes.
+/// - 6 organized tabs: [Visuals] [PCG] [Waves & Spawn] [AI States] [Economy] [Sim]
+/// - Runtime Game-View Show Path overlay & Tower Attack Range Rings.
+/// - Live AI State (FSM / behavior state) monitor for EVERY active enemy, tower, soldier & Wave/Endless PCG system,
+///   plus click-to-inspect in 3D world.
+/// - All-Biome Enemy Spawner (all 23 enemies across Act I Forest, Act II Desert, Act III Ice) on any active map.
 /// </summary>
 public class AIDebugPanel : MonoBehaviour
 {
@@ -29,10 +34,14 @@ public class AIDebugPanel : MonoBehaviour
     [SerializeField] private bool debugModeActive = false;
     [SerializeField] private KeyCode toggleKey = KeyCode.F1;
 
-    private static readonly string[] TabNames = { "Path & Visuals", "PCG & Pedestals", "Waves & AI", "Economy & Base", "Sim & Combat" };
+    private static readonly string[] TabNames = { "Visuals", "PCG", "Waves & Spawn", "AI States", "Economy", "Sim" };
+    private static readonly string[] BiomeFilterNames = { "All (23)", "Act I Forest", "Act II Desert", "Act III Ice" };
 
     // Control state
     private int activeTab = 0;
+    private int spawnerBiomeFilter = 0; // 0=All, 1=Forest, 2=Desert, 3=Ice
+    private int spawnerBatchCount = 1;
+    private int spawnerRouteIndex = 0;
     private int pcgSeed = 1001;
     private float pcgDecorDensity = 1.0f;
     private float pcgMinEndpointCells = PedestalPlacementUtility.DefaultMinEndpointCells;
@@ -47,19 +56,29 @@ public class AIDebugPanel : MonoBehaviour
     private PedestalAuditReport lastAudit;
     private bool hasAudit;
 
-    // Runtime Game-View Visualizers (Show Path & Tower Range Rings)
+    // Runtime Game-View Visualizers
     private GameObject pathOverlayRoot;
     private GameObject rangeRingsRoot;
     private Material overlayLineMat;
 
-    // Legacy compatibility fields
-    private GameObject selectedNPC;
+    // Click-to-inspect selection
+    private GameObject selectedEntity;
 
-    // GUI Styles
+    // Solid opaque textures & GUIStyles (alpha = 1.0 for crisp readability over any terrain)
+    private Texture2D solidBgTex;
+    private Texture2D solidBorderTex;
+    private Texture2D solidCardTex;
+    private Texture2D solidBtnTex;
+    private Texture2D solidBtnHoverTex;
+    private Texture2D solidTabActiveTex;
+    private Texture2D solidToggleOnTex;
+    private Texture2D solidToggleOffTex;
     private GUIStyle panelBoxStyle;
+    private GUIStyle cardBoxStyle;
     private GUIStyle headerStyle;
     private GUIStyle subHeaderStyle;
     private GUIStyle labelStyle;
+    private GUIStyle smallLabelStyle;
     private GUIStyle buttonStyle;
     private GUIStyle activeTabStyle;
     private GUIStyle toggleBtnStyle;
@@ -70,10 +89,13 @@ public class AIDebugPanel : MonoBehaviour
     public bool IsShowPathEnabled => showPathOverlay;
     public bool IsTowerRangesEnabled => showTowerRangesOverlay;
     public bool IsBaseGodMode => baseGodMode;
+    public bool IsOpaqueBackgroundReady => solidBgTex != null;
+    public Rect PanelRect => panelRect;
+    public Rect ToggleBtnRect => toggleBtnRect;
     public int ActiveTab => activeTab;
     public int PcgSeed => pcgSeed;
     public float PcgDecorDensity => pcgDecorDensity;
-    public bool HasSelectedNPC => selectedNPC != null;
+    public bool HasSelectedNPC => selectedEntity != null;
     public bool WasNpcClickedThisFrame { get; private set; }
     public string StatusMessage => statusMessage;
 
@@ -93,6 +115,7 @@ public class AIDebugPanel : MonoBehaviour
         if (Instance == null) Instance = this;
         else { Destroy(gameObject); return; }
         overlayLineMat = new Material(Shader.Find("Sprites/Default"));
+        EnsureSolidTextures();
     }
 
     private void Update()
@@ -110,6 +133,11 @@ public class AIDebugPanel : MonoBehaviour
         if (WasToggleKeyPressed())
         {
             SetDebugMode(!debugModeActive);
+        }
+
+        if (debugModeActive)
+        {
+            HandleDebugEntityClickSelection();
         }
 
         if (baseGodMode)
@@ -141,11 +169,134 @@ public class AIDebugPanel : MonoBehaviour
 
     public void Deselect()
     {
-        selectedNPC = null;
+        selectedEntity = null;
+    }
+
+    private void HandleDebugEntityClickSelection()
+    {
+        bool clicked = false;
+        Vector2 screenPos = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            clicked = true;
+            screenPos = Mouse.current.position.ReadValue();
+        }
+#else
+        if (Input.GetMouseButtonDown(0))
+        {
+            clicked = true;
+            screenPos = Input.mousePosition;
+        }
+#endif
+        if (!clicked) return;
+
+        // Ignore clicks inside the debug panel or toggle button
+        Vector2 guiPos = new Vector2(screenPos.x, Screen.height - screenPos.y);
+        if (panelRect.Contains(guiPos) || toggleBtnRect.Contains(guiPos)) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Ray ray = cam.ScreenPointToRay(screenPos);
+        if (Physics.Raycast(ray, out RaycastHit hit, 300f))
+        {
+            var enemy = hit.collider.GetComponentInParent<EnemyBase>();
+            if (enemy != null) { selectedEntity = enemy.gameObject; WasNpcClickedThisFrame = true; return; }
+            var soldier = hit.collider.GetComponentInParent<BarrackSoldier>();
+            if (soldier != null) { selectedEntity = soldier.gameObject; WasNpcClickedThisFrame = true; return; }
+            var tower = hit.collider.GetComponentInParent<TowerBase>();
+            if (tower != null) { selectedEntity = tower.gameObject; WasNpcClickedThisFrame = true; return; }
+        }
     }
 
     // =========================================================================
-    // RUNTIME PATH OVERLAY & TOWER RANGE RINGS (VISIBLE IN GAME VIEW!)
+    // LIVE AI STATE COMPUTATION (ENEMIES, TOWERS, SOLDIERS, SYSTEM)
+    // =========================================================================
+
+    public static string GetEnemyAIState(EnemyBase enemy)
+    {
+        if (enemy == null) return "NULL";
+        if (!enemy.IsAlive) return "DEAD";
+        var mv = enemy.Movement;
+        var st = enemy.Stats;
+
+        string primary;
+        var act3 = enemy.GetComponent<ActIIIEnemyAbilityController>();
+        if (act3 != null && act3.IsIceBombTargetingOffPathTower && act3.IceBombLockedTower != null)
+            primary = $"TARGETING_OFFPATH_TOWER -> {act3.IceBombLockedTower.name}";
+        else if (mv != null && mv.HasReachedBase) primary = "REACHED_BASE";
+        else if (mv != null && mv.CurrentAttackTarget != null) primary = "ATTACKING_BLOCKER";
+        else if (mv != null && mv.IsBlockedByObstruction) primary = "BLOCKED";
+        else if (mv != null && mv.IsMoving) primary = $"MOVING (WP {mv.CurrentWaypointIndex}/{mv.WaypointCount})";
+        else primary = "SPAWNED / IDLE";
+
+        var mods = new List<string>(4);
+        if (mv != null && mv.IsSlowed) mods.Add($"SLOW {Mathf.RoundToInt(mv.ActiveSlowFraction * 100f)}%");
+        if (mv != null && mv.IsSpeedBoosted) mods.Add($"HASTE {mv.ActiveSpeedBoostMultiplier:0.0}x");
+        if (st != null && st.Defense > 0.1f) mods.Add($"DEF {Mathf.RoundToInt(st.Defense)}");
+        if (enemy.Definition != null && enemy.Definition.Category == EnemyCategory.Boss) mods.Add("BOSS");
+
+        return mods.Count > 0 ? $"{primary} [{string.Join(", ", mods)}]" : primary;
+    }
+
+    public static string GetTowerAIState(TowerBase tower)
+    {
+        if (tower == null) return "NULL";
+        var barrack = tower.GetComponent<Crystalforge.Gameplay.Towers.BarrackTower>();
+        if (barrack != null)
+        {
+            return $"GARRISON (Lv{tower.CurrentLevel}, HP {Mathf.CeilToInt(barrack.CurrentHp)}/{Mathf.CeilToInt(barrack.MaxHp)}, Soldiers {barrack.ActiveSoldierCount})";
+        }
+        var combat = tower.GetComponent<TowerCombatController>();
+        if (combat != null)
+        {
+            string mode = combat.CurrentTarget != null && combat.CurrentTarget.IsAlive
+                ? $"ATTACKING -> {combat.CurrentTarget.name}"
+                : "SCANNING / IDLE";
+            return $"{mode} (Lv{tower.CurrentLevel}, R={combat.AttackRange:0.0}, DMG={combat.AttackDamage:0.0})";
+        }
+        return $"ACTIVE_SUPPORT (Lv{tower.CurrentLevel})";
+    }
+
+    public static string GetSoldierAIState(BarrackSoldier soldier)
+    {
+        if (soldier == null) return "NULL";
+        string tgt = soldier.CurrentTarget != null && soldier.CurrentTarget.IsAlive ? $" -> {soldier.CurrentTarget.name}" : "";
+        return $"{soldier.State.ToString().ToUpperInvariant()}{tgt} (HP {Mathf.CeilToInt(soldier.CurrentHp)}/{Mathf.CeilToInt(soldier.MaxHp)})";
+    }
+
+    public string GetLiveAIStateSummary()
+    {
+        var sb = new StringBuilder();
+        var wm = FindAnyObjectByType<WaveManager>();
+        sb.Append($"WaveAI={(wm != null ? wm.State.ToString() : "None")}");
+        if (EndlessModeSessionController.IsSessionActive)
+        {
+            var tier = EndlessModeSessionController.CurrentDifficultyTier;
+            string reliefStr = tier.IsReliefShift ? "RELIEF_ACTIVE" : $"ReliefIn={tier.ShiftsUntilNextRelief}";
+            sb.Append($"|Endless={EndlessModeSessionController.ActiveMode}(Win={EndlessModeSessionController.EndlessWinCount},Br={tier.TargetBranches},Ped={EndlessModeSessionController.LastActivePedestalCount}/{tier.TargetPedestals},MinPath={EndlessModeSessionController.LastBuiltMinPathTiles}t,Budget={EndlessModeSessionController.LastBudgetSnapshot.EffectiveWeightBudget},{reliefStr})");
+        }
+
+        var enemies = EnemyBase.ActiveEnemies;
+        sb.Append($"|Enemies={(enemies != null ? enemies.Count : 0)}");
+        if (enemies != null && enemies.Count > 0 && enemies[0] != null)
+            sb.Append($"[0:{GetEnemyAIState(enemies[0])}]");
+
+        var towers = FindObjectsByType<TowerBase>();
+        sb.Append($"|Towers={towers.Length}");
+        if (towers.Length > 0 && towers[0] != null)
+            sb.Append($"[0:{GetTowerAIState(towers[0])}]");
+
+        var soldiers = BarrackSoldier.ActiveSoldiers;
+        sb.Append($"|Soldiers={(soldiers != null ? soldiers.Count : 0)}");
+        if (soldiers != null && soldiers.Count > 0 && soldiers[0] != null)
+            sb.Append($"[0:{GetSoldierAIState(soldiers[0])}]");
+
+        return sb.ToString();
+    }
+
+    // =========================================================================
+    // RUNTIME PATH OVERLAY & TOWER RANGE RINGS (VISIBLE IN GAME VIEW)
     // =========================================================================
 
     public bool ToggleShowPath(bool? forceState = null)
@@ -169,11 +320,7 @@ public class AIDebugPanel : MonoBehaviour
 
     private void RebuildPathOverlay()
     {
-        if (pathOverlayRoot != null)
-        {
-            Destroy(pathOverlayRoot);
-            pathOverlayRoot = null;
-        }
+        if (pathOverlayRoot != null) { pathOverlayRoot.SetActive(false); Destroy(pathOverlayRoot); pathOverlayRoot = null; }
         if (!showPathOverlay) return;
 
         var topo = FindAnyObjectByType<MapPathTopology>();
@@ -213,7 +360,6 @@ public class AIDebugPanel : MonoBehaviour
                 Vector3 p = new Vector3(pts[i].x, 0.32f, pts[i].z);
                 lr.SetPosition(i, p);
 
-                // Waypoint marker sphere (Green = Start, Blue = Base, Yellow = Turn)
                 var wp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 wp.name = $"WP_{r}_{i}";
                 wp.transform.SetParent(lineGo.transform, false);
@@ -251,277 +397,512 @@ public class AIDebugPanel : MonoBehaviour
             Color c = new Color(0.25f, 0.92f, 1f, 0.85f);
             lr.startColor = c;
             lr.endColor = c;
-
-            Vector3 center = new Vector3(t.transform.position.x, 0.26f, t.transform.position.z);
-            float rad = t.EffectiveAttackRange;
-            for (int s = 0; s < 48; s++)
+            float rad = Mathf.Max(0.5f, t.AttackRange);
+            Vector3 center = t.transform.position;
+            for (int p = 0; p < 48; p++)
             {
-                float a = (s / 48f) * Mathf.PI * 2f;
-                lr.SetPosition(s, center + new Vector3(Mathf.Cos(a) * rad, 0f, Mathf.Sin(a) * rad));
+                float a = p * Mathf.PI * 2f / 48f;
+                lr.SetPosition(p, new Vector3(center.x + Mathf.Cos(a) * rad, 0.28f, center.z + Mathf.Sin(a) * rad));
             }
         }
     }
 
     // =========================================================================
-    // PUBLIC DEBUG / PCG / PEDESTAL / WAVE / ECONOMY / SIM ACTIONS
+    // PUBLIC PROGRAMMATIC API (PCG, PEDESTALS, ALL-BIOME SPAWNER, ECONOMY, SIM)
     // =========================================================================
-
-    public int RunPcgReseedDecor(int newSeed = -1, float densityOverride = -1f)
-    {
-        if (newSeed >= 0) pcgSeed = newSeed;
-        else pcgSeed++;
-        if (densityOverride > 0f) pcgDecorDensity = Mathf.Clamp(densityOverride, 0.2f, 1.5f);
-
-        var rng = new System.Random(pcgSeed);
-        int activeProps = 0;
-        int totalProps = 0;
-        string[] roots = { "DECOR_3D_BiomeOverhaul", "DECOR_3D_ForestOverhaul" };
-        for (int r = 0; r < roots.Length; r++)
-        {
-            GameObject root = GameObject.Find(roots[r]);
-            if (root == null) continue;
-            for (int i = 0; i < root.transform.childCount; i++)
-            {
-                Transform ch = root.transform.GetChild(i);
-                if (ch == null) continue;
-                if (ch.name == "InteriorForestClusters" || ch.name == "InteriorGrassTuftsAndShrubs")
-                {
-                    for (int j = 0; j < ch.childCount; j++)
-                    {
-                        Transform prop = ch.GetChild(j);
-                        if (prop == null) continue;
-                        totalProps++;
-                        bool show = rng.NextDouble() <= Mathf.Clamp01(pcgDecorDensity);
-                        prop.gameObject.SetActive(show);
-                        if (show) { prop.rotation = Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f); activeProps++; }
-                    }
-                }
-                else if (ch.name != "PerimeterForestThickets")
-                {
-                    totalProps++;
-                    bool show = rng.NextDouble() <= Mathf.Clamp01(pcgDecorDensity);
-                    ch.gameObject.SetActive(show);
-                    if (show) { ch.rotation = Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f); activeProps++; }
-                }
-            }
-        }
-
-        var peds = FindObjectsByType<TowerPedestalSlot>();
-        for (int i = 0; i < peds.Length; i++)
-            if (peds[i] != null) PedestalPlacementUtility.ClearOverlappingDecorAt(peds[i].transform.position);
-
-        statusMessage = $"PCG Decor re-seeded (Seed={pcgSeed}, Density={pcgDecorDensity:0.00}x, Active={activeProps}/{totalProps}).";
-        return activeProps;
-    }
-
-    public PedestalAuditReport RunRedistributePedestals()
-    {
-        var grid = FindAnyObjectByType<ArenaGrid>();
-        var topo = FindAnyObjectByType<MapPathTopology>();
-        var sync = FindAnyObjectByType<PlaceholderPathGeometrySync>();
-        pcgSeed++;
-        int placed = PedestalPlacementUtility.RedistributeExistingPedestalsCleanly(grid, topo, sync, pcgMinEndpointCells, pcgSeed);
-        lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells);
-        hasAudit = true;
-        statusMessage = $"Redistributed {placed} pedestals (Errors: {lastAudit.TotalErrors}, MinPair: {lastAudit.MinPairwiseDistance:0.0}u).";
-        return lastAudit;
-    }
 
     public PedestalAuditReport RunPedestalAudit(bool autoResolve = false)
     {
         var grid = FindAnyObjectByType<ArenaGrid>();
         var topo = FindAnyObjectByType<MapPathTopology>();
         var sync = FindAnyObjectByType<PlaceholderPathGeometrySync>();
-        lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells);
+        int maxAllowed = EndlessModeSessionController.IsSessionActive
+            ? EndlessModeSessionController.CurrentDifficultyTier.TargetPedestals
+            : PedestalPlacementUtility.MaxPedestalsPerLevel;
+        lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells, maxAllowed);
+        hasAudit = true;
+
         if (autoResolve && !lastAudit.IsClean)
         {
-            PedestalPlacementUtility.RedistributeExistingPedestalsCleanly(grid, topo, sync, pcgMinEndpointCells, pcgSeed);
-            lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells);
+            PedestalPlacementUtility.RedistributeOrSpawnPedestalsCleanly(
+                grid, topo, sync, maxAllowed,
+                allowCloneAdditionalSlots: EndlessModeSessionController.IsSessionActive,
+                minEndpointCells: pcgMinEndpointCells,
+                seedOffset: pcgSeed);
+            lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells, maxAllowed);
+            statusMessage = $"Auto-resolved overlaps! Active: {lastAudit.TotalPedestals}/{maxAllowed} | Errors: {lastAudit.TotalErrors}";
         }
-        hasAudit = true;
-        statusMessage = $"Placement Audit: {lastAudit.TotalPedestals}/8 | Errors={lastAudit.TotalErrors} | MinEp={lastAudit.MinEndpointDistance:0.0}u";
+        else
+        {
+            statusMessage = lastAudit.IsClean
+                ? $"Audit CLEAN: {lastAudit.TotalPedestals}/{maxAllowed} pedestals, 0 errors."
+                : $"Audit found {lastAudit.TotalErrors} error(s) (Path={lastAudit.PathOverlapErrors}, Far={lastAudit.NotPathAdjacentErrors}, Endpoint={lastAudit.EndpointTooCloseErrors}).";
+        }
         return lastAudit;
+    }
+
+    public PedestalAuditReport RunRedistributePedestals()
+    {
+        pcgSeed = (pcgSeed * 1103515245 + 12345) & 0x7fffffff;
+        var grid = FindAnyObjectByType<ArenaGrid>();
+        var topo = FindAnyObjectByType<MapPathTopology>();
+        var sync = FindAnyObjectByType<PlaceholderPathGeometrySync>();
+        int maxAllowed = EndlessModeSessionController.IsSessionActive
+            ? EndlessModeSessionController.CurrentDifficultyTier.TargetPedestals
+            : PedestalPlacementUtility.MaxPedestalsPerLevel;
+        PedestalPlacementUtility.RedistributeOrSpawnPedestalsCleanly(
+            grid, topo, sync, maxAllowed,
+            allowCloneAdditionalSlots: EndlessModeSessionController.IsSessionActive,
+            minEndpointCells: pcgMinEndpointCells,
+            seedOffset: pcgSeed);
+        lastAudit = PedestalPlacementUtility.AuditAllActivePedestals(grid, topo, sync, pcgMinEndpointCells, maxAllowed);
+        hasAudit = true;
+        statusMessage = $"Redistributed {lastAudit.TotalPedestals}/{maxAllowed} pedestals (seed {pcgSeed}) | Errors: {lastAudit.TotalErrors}";
+        return lastAudit;
+    }
+
+    public int RunPcgReseedDecor(int newSeed, float density = 1.0f)
+    {
+        pcgSeed = newSeed;
+        pcgDecorDensity = Mathf.Clamp(density, 0.2f, 1.5f);
+        var rng = new System.Random(pcgSeed);
+        int toggled = 0;
+
+        string[] decorRoots = { "DECOR_3D_DesertGround", "DECOR_3D_IceGround", "DECOR_3D_ForestInterior", "DECOR_3D_Environment", "DECOR_3D_GrassTufts" };
+        for (int r = 0; r < decorRoots.Length; r++)
+        {
+            GameObject root = GameObject.Find(decorRoots[r]);
+            if (root == null) continue;
+            for (int c = 0; c < root.transform.childCount; c++)
+            {
+                Transform ch = root.transform.GetChild(c);
+                if (ch == null) continue;
+                bool keep = rng.NextDouble() <= pcgDecorDensity;
+                ch.gameObject.SetActive(keep);
+                if (keep)
+                {
+                    Vector3 e = ch.localEulerAngles;
+                    ch.localEulerAngles = new Vector3(e.x, (float)(rng.NextDouble() * 360.0), e.z);
+                }
+                toggled++;
+            }
+        }
+
+        var topo = FindAnyObjectByType<MapPathTopology>();
+        if (topo != null)
+        {
+            var routes = topo.GetAllRoutes();
+            for (int i = 0; i < routes.Count; i++)
+            {
+                if (routes[i] == null) continue;
+                PedestalPlacementUtility.ClearOverlappingDecorAt(routes[i].SpawnPosition, 2.8f);
+                PedestalPlacementUtility.ClearOverlappingDecorAt(routes[i].BasePosition, 2.8f);
+            }
+        }
+        var slots = FindObjectsByType<TowerPedestalSlot>();
+        for (int i = 0; i < slots.Length; i++)
+            if (slots[i] != null) PedestalPlacementUtility.ClearOverlappingDecorAt(slots[i].transform.position, 2.15f);
+
+        statusMessage = $"PCG Decor re-seeded (seed={pcgSeed}, density={pcgDecorDensity:0.00}, items={toggled}).";
+        return toggled;
     }
 
     public int AddDebugCoins(int amount)
     {
         var wallet = FindAnyObjectByType<CoinWallet>();
         if (wallet == null) { statusMessage = "CoinWallet not found."; return 0; }
-        wallet.AddCoins(amount, default(CoinSource), "AI Debug Grant");
-        statusMessage = $"Added +{amount} Coins (Balance: {wallet.CurrentCoins}).";
+        wallet.AddCoins(amount, CoinSource.WaveClear, "AIDebugPanel");
+        statusMessage = $"Added +{amount} Coins (Total: {wallet.CurrentCoins}).";
         return wallet.CurrentCoins;
     }
 
-    public void HealOrDamageBase(int deltaHp)
+    public int HealOrDamageBase(int deltaHp)
     {
         var baseHp = FindAnyObjectByType<PlayerBaseHealth>();
-        if (baseHp == null) { statusMessage = "PlayerBaseHealth not found."; return; }
-        if (deltaHp > 0) baseHp.HealBase(deltaHp);
-        else if (deltaHp < 0) baseHp.ApplyLeakDamage(-deltaHp);
-        statusMessage = $"Base HP: {baseHp.CurrentHp} / {baseHp.MaxHp}.";
+        if (baseHp == null) { statusMessage = "PlayerBaseHealth not found."; return 0; }
+        if (deltaHp >= 0) baseHp.HealBase(deltaHp);
+        else baseHp.ApplyLeakDamage(-deltaHp);
+        statusMessage = $"Base HP updated: {baseHp.CurrentHp}/{baseHp.MaxHp}.";
+        return baseHp.CurrentHp;
     }
 
-    public EnemyBase SpawnDebugEnemy(EnemyTypeId typeId)
+    /// <summary>
+    /// Immediately triggers defeat to test/demo Loss-Streak DDA (lower wave weight + bonus starting coin on retry).
+    /// </summary>
+    public bool TriggerForceLose()
+    {
+        baseGodMode = false;
+        if (!GearProgressionService.HasActiveSlot) GearProgressionService.SelectSlot(0, createIfMissing: true);
+
+        var baseHp = FindAnyObjectByType<PlayerBaseHealth>();
+        if (baseHp == null)
+        {
+            statusMessage = "Force Lose failed: PlayerBaseHealth not found.";
+            return false;
+        }
+
+        baseHp.ApplyLeakDamage(Mathf.Max(9999, baseHp.CurrentHp + 10));
+        string scene = gameObject.scene.name;
+        var activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        int streak = EndlessModeSessionController.IsSessionActive
+            ? GearProgressionService.GetEndlessLossStreak(EndlessModeSessionController.ActiveMode)
+            : GearProgressionService.GetLevelLossStreak(activeScene);
+        int bonus = GearProgressionService.GetActiveDdaBonusStartingCoins(activeScene,
+            EndlessModeSessionController.IsSessionActive ? (EndlessModeId?)EndlessModeSessionController.ActiveMode : null);
+        statusMessage = $"FORCE LOSE triggered! LossStreak={streak} | Next Retry Bonus=+{bonus} Coins.";
+        return true;
+    }
+
+    /// <summary>
+    /// Immediately triggers level Victory to test/demo win-triggered map + path regeneration and weight boost.
+    /// </summary>
+    public bool TriggerForceWin()
+    {
+        if (!GearProgressionService.HasActiveSlot) GearProgressionService.SelectSlot(0, createIfMissing: true);
+        var lcc = FindAnyObjectByType<Crystalforge.Gameplay.Level.LevelCompletionController>();
+        if (lcc == null)
+        {
+            statusMessage = "Force Win failed: LevelCompletionController not found.";
+            return false;
+        }
+        lcc.ForceTriggerVictoryForDebug();
+        if (showPathOverlay) RebuildPathOverlay();
+        if (EndlessModeSessionController.IsSessionActive)
+        {
+            statusMessage = $"ENDLESS FORCE WIN -> Direct shift to Win #{EndlessModeSessionController.EndlessWinCount + 1} (No Victory Screen; clearing towers & applying carryover gold).";
+        }
+        else
+        {
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            int winBonus = GearProgressionService.GetLevelWinWeightBonus(activeScene);
+            statusMessage = $"CAMPAIGN FORCE WIN! Layout preserved | WinBonus=+{winBonus} | LossStreak=0.";
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Triggers a full from-scratch Endless PCG map shift using the brief freeze/loading overlay coroutine.
+    /// </summary>
+    public void TriggerForceEndlessShiftWithOverlay(Action<PedestalAuditReport> onCompleted = null)
     {
         var sp = FindAnyObjectByType<EnemySpawner>();
-        if (sp == null) { statusMessage = "EnemySpawner not found."; return null; }
-        var enemy = sp.SpawnEnemy(typeId, SpawnId.SpawnA);
-        if (enemy != null && enemy.Stats != null && !Mathf.Approximately(enemySpeedMultiplier, 1f))
+        EndlessModeSessionController.TriggerMapShiftWithOverlay(
+            sp != null ? sp.Database : null,
+            seed: null,
+            onCompleted: rep =>
+            {
+                lastAudit = rep;
+                hasAudit = true;
+                if (showPathOverlay) RebuildPathOverlay();
+                var tier = EndlessModeSessionController.CurrentDifficultyTier;
+                string rel = tier.IsReliefShift ? "RELIEF" : $"RelIn={tier.ShiftsUntilNextRelief}";
+                statusMessage = $"Endless Win/Shift #{EndlessModeSessionController.EndlessWinCount} ({rel}) -> {EndlessModeSessionController.ActiveBiome} | Lanes={EndlessPcgArenaBuilder.LastBuiltBranchCount}/{tier.TargetBranches} | Peds={rep.TotalPedestals}/{tier.TargetPedestals} | Path>={EndlessModeSessionController.LastBuiltMinPathTiles}t | Gold={EndlessModeSessionController.LastComputedStartingGold} | Err={rep.TotalErrors}";
+                onCompleted?.Invoke(rep);
+            });
+    }
+
+    public string GetWeightAndDdaTelemetrySummary()
+    {
+        string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        var wm = FindAnyObjectByType<WaveManager>();
+        var topo = FindAnyObjectByType<MapPathTopology>();
+        var wallet = FindAnyObjectByType<CoinWallet>();
+        int branches = topo != null && topo.GetAllRoutes() != null ? topo.GetAllRoutes().Count : 1;
+
+        if (EndlessModeSessionController.IsSessionActive)
         {
-            enemy.Stats.SetMoveSpeed(enemy.Stats.MoveSpeed * enemySpeedMultiplier);
+            var snap = EndlessModeSessionController.LastBudgetSnapshot;
+            var tier = EndlessModeSessionController.CurrentDifficultyTier;
+            int streak = GearProgressionService.GetEndlessLossStreak(EndlessModeSessionController.ActiveMode);
+            float redPct = GearProgressionService.GetEndlessDefeatWeightReductionFraction(EndlessModeSessionController.ActiveMode) * 100f;
+            int coinsNow = wallet != null ? wallet.CurrentCoins : 0;
+            string reliefStatus = tier.IsReliefShift
+                ? "RELIEF ACTIVE (4th Win Dip)"
+                : $"Next Relief in {tier.ShiftsUntilNextRelief} win(s)";
+            int activePeds = FindObjectsByType<TowerPedestalSlot>().Length;
+            return $"Endless({EndlessModeSessionController.ActiveMode})|WinCount={EndlessModeSessionController.EndlessWinCount}|Biome={EndlessModeSessionController.ActiveBiome}|Gold={coinsNow} (LastCarry={EndlessModeSessionController.LastComputedStartingGold})|Pedestals={activePeds}/{tier.TargetPedestals}|Lanes={branches}/{tier.TargetBranches}|MinPath={EndlessModeSessionController.LastBuiltMinPathTiles}t|TierWt={tier.BaseTierWeight}|EffWt={snap.EffectiveWeightBudget}|{reliefStatus}|NextShiftIn={EndlessModeSessionController.WavesUntilNextShift}w|Streak={streak}|DDA=-{redPct:0.#}%";
         }
-        statusMessage = enemy != null ? $"Spawned {typeId} at SpawnA." : $"Failed to spawn {typeId}.";
-        return enemy;
+        else
+        {
+            var act = WaveManager.GetActiveActForScene(activeScene);
+            int w = Mathf.Max(1, wm != null && wm.CurrentWaveNumber > 0 ? wm.CurrentWaveNumber : 1);
+            int baseWt = EndlessModeConfig.EvaluateActWaveBudget(act, w);
+            int wins = GearProgressionService.GetLevelWinCount(activeScene);
+            int winBonus = GearProgressionService.GetLevelWinWeightBonus(activeScene);
+            int streak = GearProgressionService.GetLevelLossStreak(activeScene);
+            float red = GearProgressionService.GetLevelDefeatWeightReductionFraction(activeScene);
+            int effWt = WeightedWaveGenerator.ComputeEffectiveBudget(baseWt + winBonus, red, 1, GearProgressionService.Config.MinWaveBudgetFloorRatio);
+            int bonusCoins = wallet != null && wallet.LastAppliedDdaBonusCoins > 0
+                ? wallet.LastAppliedDdaBonusCoins
+                : GearProgressionService.GetActiveDdaBonusStartingCoins(activeScene, null);
+            string formula = act == EnemyAct.ActI_Verdant ? "30+5(w-1)" : (act == EnemyAct.ActII_Sunken ? "40+6(w-1)" : "50+7(w-1)");
+            return $"Campaign({act} {formula})|W={w}|Br={branches}|BaseWt={baseWt}|WinBonus=+{winBonus}(Wins={wins})|EffWt={effWt}|Streak={streak}|DDA=-{red * 100f:0.#}%|BonusCoins=+{bonusCoins}";
+        }
+    }
+
+    public float SetDebugTimeScale(float scale)
+    {
+        Time.timeScale = Mathf.Max(0f, scale);
+        statusMessage = $"Time Scale set to {Time.timeScale:0.00}x.";
+        return Time.timeScale;
+    }
+
+    public EnemyBase SpawnDebugEnemy(EnemyTypeId typeId, SpawnId? spawnOverride = null, int count = 1)
+    {
+        var spawner = FindAnyObjectByType<EnemySpawner>();
+        if (spawner == null) { statusMessage = "EnemySpawner not found."; return null; }
+
+        SpawnId targetSpawn = spawnOverride ?? GetSelectedSpawnId();
+        int safeCount = Mathf.Clamp(count, 1, 10);
+        EnemyBase lastSpawned = null;
+        int okCount = 0;
+
+        for (int i = 0; i < safeCount; i++)
+        {
+            var e = spawner.SpawnEnemy(typeId, targetSpawn);
+            if (e != null)
+            {
+                if (e.Movement != null && Mathf.Abs(enemySpeedMultiplier - 1f) > 0.01f)
+                    e.Movement.SetMoveSpeed(e.Movement.MoveSpeed * enemySpeedMultiplier);
+                lastSpawned = e;
+                okCount++;
+            }
+        }
+
+        statusMessage = okCount > 0
+            ? $"Spawned {okCount}x {typeId} on {targetSpawn} ({GetBiomeLabel(typeId)})."
+            : $"Failed to spawn {typeId} on {targetSpawn}.";
+        return lastSpawned;
+    }
+
+    private SpawnId GetSelectedSpawnId()
+    {
+        var topo = FindAnyObjectByType<MapPathTopology>();
+        if (topo == null) return SpawnId.SpawnA;
+        var routes = topo.GetAllRoutes();
+        int count = Mathf.Clamp(routes != null ? routes.Count : 1, 1, 3);
+        int idx = Mathf.Clamp(spawnerRouteIndex, 0, count - 1);
+        return idx switch
+        {
+            1 => SpawnId.SpawnB,
+            2 => SpawnId.SpawnC,
+            _ => SpawnId.SpawnA
+        };
+    }
+
+    public static string GetBiomeLabel(EnemyTypeId id)
+    {
+        int v = (int)id;
+        if (v <= 5) return "Act I Forest";
+        if (v <= 13) return "Act II Desert";
+        return "Act III Ice";
+    }
+
+    private static List<EnemyTypeId> GetEnemiesForBiomeFilter(int filter)
+    {
+        var list = new List<EnemyTypeId>(23);
+        foreach (EnemyTypeId id in Enum.GetValues(typeof(EnemyTypeId)))
+        {
+            int v = (int)id;
+            if (filter == 0 ||
+                (filter == 1 && v <= 5) ||
+                (filter == 2 && v >= 6 && v <= 13) ||
+                (filter == 3 && v >= 14))
+            {
+                list.Add(id);
+            }
+        }
+        return list;
     }
 
     public int KillAllDebugEnemies()
     {
-        var enemies = FindObjectsByType<EnemyBase>();
+        var all = FindObjectsByType<EnemyBase>();
         int killed = 0;
-        for (int i = 0; i < enemies.Length; i++)
+        for (int i = 0; i < all.Length; i++)
         {
-            if (enemies[i] != null && enemies[i].IsAlive) { enemies[i].TakeDamage(999999f); killed++; }
+            if (all[i] != null && all[i].IsAlive)
+            {
+                all[i].TakeDamage(999999f);
+                killed++;
+            }
         }
         statusMessage = $"Killed {killed} active enemies.";
         return killed;
     }
 
-    public void SetDebugTimeScale(float scale)
+    // =========================================================================
+    // SOLID NON-TRANSPARENT IMGUI RENDERING
+    // =========================================================================
+
+    private static Texture2D MakeSolidTex(Color col)
     {
-        if (scale <= 0.001f)
-        {
-            GameplaySpeedController.SetPaused(true);
-            statusMessage = "Time Scale: PAUSED (0x).";
-        }
-        else if (scale < 0.99f)
-        {
-            GameplaySpeedController.SetPaused(false);
-            GameplaySpeedController.SetBuildMenuSlowMo(true, scale);
-            statusMessage = $"Time Scale: {scale:0.00}x (Slow-Mo).";
-        }
-        else
-        {
-            GameplaySpeedController.SetPaused(false);
-            GameplaySpeedController.SetBuildMenuSlowMo(false);
-            int presetIdx = scale >= 2.5f ? 2 : (scale >= 1.5f ? 1 : 0);
-            GameplaySpeedController.SetSpeedPresetIndex(presetIdx);
-            statusMessage = $"Time Scale: {Time.timeScale:0.##}x.";
-        }
+        var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, new Color(col.r, col.g, col.b, 1.0f));
+        tex.Apply();
+        tex.hideFlags = HideFlags.HideAndDontSave;
+        return tex;
     }
 
-    // =========================================================================
-    // CLEAN, POLISHED ONGUI CONTROL CENTER
-    // =========================================================================
+    private void EnsureSolidTextures()
+    {
+        if (solidBgTex == null) solidBgTex = MakeSolidTex(new Color(0.06f, 0.09f, 0.14f, 1f));
+        if (solidBorderTex == null) solidBorderTex = MakeSolidTex(new Color(0.22f, 0.44f, 0.68f, 1f));
+        if (solidCardTex == null) solidCardTex = MakeSolidTex(new Color(0.10f, 0.14f, 0.21f, 1f));
+        if (solidBtnTex == null) solidBtnTex = MakeSolidTex(new Color(0.15f, 0.22f, 0.33f, 1f));
+        if (solidBtnHoverTex == null) solidBtnHoverTex = MakeSolidTex(new Color(0.21f, 0.33f, 0.49f, 1f));
+        if (solidTabActiveTex == null) solidTabActiveTex = MakeSolidTex(new Color(0.11f, 0.38f, 0.56f, 1f));
+        if (solidToggleOnTex == null) solidToggleOnTex = MakeSolidTex(new Color(0.12f, 0.48f, 0.26f, 1f));
+        if (solidToggleOffTex == null) solidToggleOffTex = MakeSolidTex(new Color(0.14f, 0.19f, 0.27f, 1f));
+    }
 
     private void OnGUI()
     {
         if (!IsOnGameplayScene()) return;
+        EnsureStyles();
 
-        if (!debugModeActive && GameplayHudPanelController.HasActiveInstance)
-        {
-            var hud = FindAnyObjectByType<GameplayHudPanelController>();
-            if (hud != null && hud.IsHudHidden) return;
-        }
-
-        UpdatePanelDimensions();
-        InitStyles();
+        // Positioned on the LEFT side directly below the top-left HP/Coin/Wave HUD bar
+        toggleBtnRect = new Rect(16f, 112f, 224f, 38f);
+        float panelW = Mathf.Min(600f, Screen.width - 32f);
+        float panelH = Mathf.Min(620f, Screen.height - 172f);
+        panelRect = new Rect(16f, 156f, panelW, panelH);
 
         DrawToggleButton();
-        if (!debugModeActive) return;
-
-        DrawControlCenterWindow();
+        if (debugModeActive) DrawControlCenterWindow();
     }
 
-    private void UpdatePanelDimensions()
+    private void EnsureStyles()
     {
-        toggleBtnRect = new Rect(18f, 118f, 200f, 36f);
-        float w = Mathf.Clamp(Screen.width * 0.36f, 470f, 580f);
-        float h = Mathf.Clamp(Screen.height * 0.70f, 480f, 640f);
-        panelRect = new Rect(18f, 162f, w, h);
-    }
-
-    private void InitStyles()
-    {
+        EnsureSolidTextures();
         if (panelBoxStyle != null) return;
-        panelBoxStyle = new GUIStyle(GUI.skin.box) { normal = { textColor = Color.white } };
-        headerStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, normal = { textColor = new Color(0.34f, 0.95f, 1f) } };
-        subHeaderStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.86f, 0.35f) } };
-        labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true, wordWrap = true, normal = { textColor = Color.white } };
-        buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 13, fontStyle = FontStyle.Bold };
-        activeTabStyle = new GUIStyle(GUI.skin.button) { fontSize = 12, fontStyle = FontStyle.Bold, normal = { textColor = new Color(0.34f, 0.96f, 1f) } };
-        toggleBtnStyle = new GUIStyle(GUI.skin.button) { fontSize = 13, fontStyle = FontStyle.Bold };
+
+        panelBoxStyle = new GUIStyle
+        {
+            normal = { background = solidBgTex, textColor = Color.white },
+            padding = new RectOffset(10, 10, 10, 10)
+        };
+        cardBoxStyle = new GUIStyle
+        {
+            normal = { background = solidCardTex, textColor = Color.white },
+            padding = new RectOffset(10, 10, 8, 8),
+            margin = new RectOffset(0, 0, 5, 5)
+        };
+        headerStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 17,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(0.45f, 0.94f, 1f, 1f) }
+        };
+        subHeaderStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 14,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(1f, 0.86f, 0.36f, 1f) }
+        };
+        labelStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 14,
+            richText = true,
+            wordWrap = true,
+            normal = { textColor = new Color(0.96f, 0.98f, 1f, 1f) }
+        };
+        smallLabelStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 13,
+            richText = true,
+            wordWrap = true,
+            normal = { textColor = new Color(0.90f, 0.94f, 0.98f, 1f) }
+        };
+        buttonStyle = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 14,
+            fontStyle = FontStyle.Bold,
+            normal = { background = solidBtnTex, textColor = Color.white },
+            hover = { background = solidBtnHoverTex, textColor = Color.white },
+            active = { background = solidTabActiveTex, textColor = Color.white },
+            padding = new RectOffset(8, 8, 5, 5)
+        };
+        activeTabStyle = new GUIStyle(buttonStyle)
+        {
+            fontSize = 13,
+            normal = { background = solidTabActiveTex, textColor = new Color(0.55f, 0.98f, 1f, 1f) },
+            hover = { background = solidTabActiveTex, textColor = Color.white }
+        };
+        toggleBtnStyle = new GUIStyle(buttonStyle)
+        {
+            fontSize = 14,
+            normal = { background = solidToggleOffTex, textColor = Color.white }
+        };
     }
 
     private void DrawToggleButton()
     {
-        GUI.color = debugModeActive ? new Color(0.22f, 0.86f, 0.42f, 0.95f) : new Color(0.65f, 0.72f, 0.78f, 0.88f);
+        var st = new GUIStyle(toggleBtnStyle);
+        st.normal.background = debugModeActive ? solidToggleOnTex : solidToggleOffTex;
+        st.hover.background = debugModeActive ? solidToggleOnTex : solidBtnHoverTex;
+        GUI.DrawTexture(new Rect(toggleBtnRect.x - 1f, toggleBtnRect.y - 1f, toggleBtnRect.width + 2f, toggleBtnRect.height + 2f), solidBorderTex);
         string text = debugModeActive ? "AI Debug: ON (F1)" : "AI Debug: OFF (F1)";
-        if (GUI.Button(toggleBtnRect, text, toggleBtnStyle)) SetDebugMode(!debugModeActive);
-        GUI.color = Color.white;
+        if (GUI.Button(toggleBtnRect, text, st)) SetDebugMode(!debugModeActive);
     }
 
     private void DrawControlCenterWindow()
     {
-        GUI.color = new Color(0.06f, 0.09f, 0.13f, 0.96f);
-        GUI.Box(panelRect, string.Empty, panelBoxStyle);
-        GUI.color = Color.white;
+        // Crisp 2px solid border + 100% opaque dark panel background
+        GUI.DrawTexture(new Rect(panelRect.x - 2f, panelRect.y - 2f, panelRect.width + 4f, panelRect.height + 4f), solidBorderTex);
+        GUI.DrawTexture(panelRect, solidBgTex);
 
-        GUILayout.BeginArea(new Rect(panelRect.x + 14f, panelRect.y + 10f, panelRect.width - 28f, panelRect.height - 20f));
+        GUILayout.BeginArea(new Rect(panelRect.x + 12f, panelRect.y + 10f, panelRect.width - 24f, panelRect.height - 20f));
 
         GUILayout.BeginHorizontal();
         GUILayout.Label("AI DEBUG & PCG CONTROL CENTER", headerStyle);
-        if (GUILayout.Button("X", buttonStyle, GUILayout.Width(32f), GUILayout.Height(24f))) SetDebugMode(false);
+        if (GUILayout.Button("X", buttonStyle, GUILayout.Width(30f), GUILayout.Height(24f))) SetDebugMode(false);
         GUILayout.EndHorizontal();
 
         GUILayout.Space(4f);
         GUILayout.BeginHorizontal();
         for (int i = 0; i < TabNames.Length; i++)
         {
-            GUI.color = (activeTab == i) ? new Color(0.25f, 0.82f, 0.96f, 1f) : new Color(0.75f, 0.78f, 0.82f, 0.9f);
             if (GUILayout.Button(TabNames[i], activeTab == i ? activeTabStyle : buttonStyle, GUILayout.Height(28f)))
             {
                 activeTab = i;
                 if (activeTab == 1) RunPedestalAudit();
             }
         }
-        GUI.color = Color.white;
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(8f);
+        GUILayout.Space(6f);
         scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.ExpandHeight(true));
 
         switch (activeTab)
         {
             case 0: DrawVisualsPathTab(); break;
             case 1: DrawPcgPedestalsTab(); break;
-            case 2: DrawWavesTab(); break;
-            case 3: DrawEconomyBaseTab(); break;
-            case 4: DrawSimCombatTab(); break;
+            case 2: DrawWavesAndAllBiomeSpawnerTab(); break;
+            case 3: DrawLiveAIStatesTab(); break;
+            case 4: DrawEconomyBaseTab(); break;
+            case 5: DrawSimCombatTab(); break;
         }
 
         GUILayout.EndScrollView();
         GUILayout.Space(4f);
-        GUILayout.Label($"<color=#9BE8FF>{statusMessage}</color>", labelStyle);
+
+        GUILayout.BeginVertical(cardBoxStyle);
+        GUILayout.Label($"<color=#9BE8FF>{statusMessage}</color>", smallLabelStyle);
+        GUILayout.EndVertical();
+
         GUILayout.EndArea();
     }
 
     private void DrawVisualsPathTab()
     {
+        GUILayout.BeginVertical(cardBoxStyle);
         GUILayout.Label("PATH & WORLD VISUALIZERS", subHeaderStyle);
 
-        GUI.color = showPathOverlay ? new Color(0.25f, 0.92f, 0.50f, 1f) : Color.white;
-        if (GUILayout.Button(showPathOverlay ? "Show Path Overlay: ON" : "Show Path Overlay: OFF", buttonStyle, GUILayout.Height(34f)))
-        {
+        if (GUILayout.Button(showPathOverlay ? "Show Path Overlay: ON" : "Show Path Overlay: OFF", showPathOverlay ? activeTabStyle : buttonStyle, GUILayout.Height(34f)))
             ToggleShowPath();
-        }
-        GUI.color = Color.white;
 
-        GUI.color = showTowerRangesOverlay ? new Color(0.25f, 0.88f, 1f, 1f) : Color.white;
-        if (GUILayout.Button(showTowerRangesOverlay ? "Tower Attack Range Rings: ON" : "Tower Attack Range Rings: OFF", buttonStyle, GUILayout.Height(32f)))
-        {
+        if (GUILayout.Button(showTowerRangesOverlay ? "Tower Attack Range Rings: ON" : "Tower Attack Range Rings: OFF", showTowerRangesOverlay ? activeTabStyle : buttonStyle, GUILayout.Height(32f)))
             ToggleTowerRanges();
-        }
-        GUI.color = Color.white;
 
         if (GUILayout.Button("Toggle Scene Grid / Waypoint Gizmos", buttonStyle, GUILayout.Height(28f)))
         {
@@ -547,10 +928,12 @@ public class AIDebugPanel : MonoBehaviour
                 if (bars[i] != null && bars[i].BarRoot != null) bars[i].BarRoot.gameObject.SetActive(!hideHealthBarsDebug);
             statusMessage = $"Monster HP Bars: {(hideHealthBarsDebug ? "HIDDEN" : "VISIBLE")}.";
         }
+        GUILayout.EndVertical();
     }
 
     private void DrawPcgPedestalsTab()
     {
+        GUILayout.BeginVertical(cardBoxStyle);
         GUILayout.Label("PCG DECORATION & SEED CONTROLS", subHeaderStyle);
         GUILayout.BeginHorizontal();
         GUILayout.Label($"Seed: <b>{pcgSeed}</b>", labelStyle, GUILayout.Width(110f));
@@ -564,16 +947,25 @@ public class AIDebugPanel : MonoBehaviour
         pcgMinEndpointCells = GUILayout.HorizontalSlider(pcgMinEndpointCells, 3.2f, 5.5f);
 
         if (GUILayout.Button("Regenerate / Re-Seed PCG Decor", buttonStyle, GUILayout.Height(30f))) RunPcgReseedDecor(pcgSeed, pcgDecorDensity);
+        if (EndlessModeSessionController.IsSessionActive)
+        {
+            if (GUILayout.Button($"Force Endless Map Shift Now (Next in {EndlessModeSessionController.WavesUntilNextShift}w)", activeTabStyle, GUILayout.Height(32f)))
+            {
+                TriggerForceEndlessShiftWithOverlay();
+            }
+        }
+        GUILayout.EndVertical();
 
-        GUILayout.Space(8f);
+        GUILayout.BeginVertical(cardBoxStyle);
         GUILayout.Label("PEDESTALS & ZERO-ERROR PLACEMENT AUDIT", subHeaderStyle);
         if (!hasAudit) RunPedestalAudit();
 
         string col = lastAudit.IsClean ? "#66FF88" : "#FF6666";
-        GUILayout.Label($"<color={col}>Pedestals: {lastAudit.TotalPedestals}/{PedestalPlacementUtility.MaxPedestalsPerLevel} | Errors: {lastAudit.TotalErrors}</color>", labelStyle);
-        GUILayout.Label($"Path Overlaps: {lastAudit.PathOverlapErrors} | Near Spawn/Base: {lastAudit.EndpointTooCloseErrors} | MinEp: {lastAudit.MinEndpointDistance:0.0}u", labelStyle);
+        int maxAllowedPeds = lastAudit.EffectiveMaxAllowed;
+        GUILayout.Label($"<color={col}>Pedestals: {lastAudit.TotalPedestals}/{maxAllowedPeds} | Errors: {lastAudit.TotalErrors}</color>", labelStyle);
+        GUILayout.Label($"Path Overlaps: {lastAudit.PathOverlapErrors} | Far/Non-Adj: {lastAudit.NotPathAdjacentErrors} | Near Spawn/Base: {lastAudit.EndpointTooCloseErrors} | MinEp: {lastAudit.MinEndpointDistance:0.0}u", smallLabelStyle);
 
-        if (GUILayout.Button("Re-Distribute Pedestals Evenly (Max 8)", buttonStyle, GUILayout.Height(30f))) RunRedistributePedestals();
+        if (GUILayout.Button($"Re-Distribute Pedestals Evenly (Max {maxAllowedPeds})", buttonStyle, GUILayout.Height(30f))) RunRedistributePedestals();
         if (GUILayout.Button("Run Placement Audit & Auto-Fix Overlaps", buttonStyle, GUILayout.Height(28f))) RunPedestalAudit(autoResolve: true);
         if (GUILayout.Button(pedestalsHiddenDebug ? "Show Unoccupied Pedestals" : "Hide Unoccupied Pedestals", buttonStyle, GUILayout.Height(26f)))
         {
@@ -583,28 +975,30 @@ public class AIDebugPanel : MonoBehaviour
                 if (slots[i] != null && slots[i].AttachedTower == null)
                 { if (pedestalsHiddenDebug) slots[i].HideForTower(null); else slots[i].RestorePedestal(); }
         }
+        GUILayout.EndVertical();
     }
 
-    private void DrawWavesTab()
+    private void DrawWavesAndAllBiomeSpawnerTab()
     {
-        GUILayout.Label("WAVE & ENEMY CONTROLS", subHeaderStyle);
+        GUILayout.BeginVertical(cardBoxStyle);
+        GUILayout.Label("WAVE CONTROLS", subHeaderStyle);
         var wm = FindAnyObjectByType<WaveManager>();
         var active = EnemyBase.ActiveEnemies;
         GUILayout.Label($"Active Enemies: <b>{(active != null ? active.Count : 0)}</b>  |  Speed Mult: <b>{enemySpeedMultiplier:0.0}x</b>", labelStyle);
 
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("Start / Next Wave", buttonStyle, GUILayout.Height(30f)) && wm != null) { wm.TryStartNextWave(); statusMessage = "Started Next Wave."; }
-        if (GUILayout.Button("Kill All (Test Death)", buttonStyle, GUILayout.Height(30f))) KillAllDebugEnemies();
+        if (GUILayout.Button("Kill All", buttonStyle, GUILayout.Height(30f))) KillAllDebugEnemies();
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("Damage All (-50%)", buttonStyle, GUILayout.Height(28f)))
+        if (GUILayout.Button("Damage All (-50%)", buttonStyle, GUILayout.Height(26f)))
         {
             var list = FindObjectsByType<EnemyBase>();
             for (int i = 0; i < list.Length; i++) if (list[i] != null && list[i].IsAlive) list[i].TakeDamage(list[i].Stats.MaxHealth * 0.5f);
             statusMessage = "Damaged all active enemies by 50%.";
         }
-        if (GUILayout.Button("Clear All Enemies", buttonStyle, GUILayout.Height(28f)))
+        if (GUILayout.Button("Clear All Enemies", buttonStyle, GUILayout.Height(26f)))
         {
             var sp = FindAnyObjectByType<EnemySpawner>();
             if (sp != null) sp.ClearActiveEnemies();
@@ -612,30 +1006,177 @@ public class AIDebugPanel : MonoBehaviour
         }
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(6f);
-        GUILayout.Label("Enemy Speed Multiplier:", labelStyle);
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("0.5x", buttonStyle)) { enemySpeedMultiplier = 0.5f; statusMessage = "Spawn Speed Mult: 0.5x"; }
-        if (GUILayout.Button("1.0x", buttonStyle)) { enemySpeedMultiplier = 1.0f; statusMessage = "Spawn Speed Mult: 1.0x"; }
-        if (GUILayout.Button("2.0x", buttonStyle)) { enemySpeedMultiplier = 2.0f; statusMessage = "Spawn Speed Mult: 2.0x"; }
+        GUILayout.Label("Speed:", smallLabelStyle, GUILayout.Width(50f));
+        if (GUILayout.Button("0.5x", Mathf.Approximately(enemySpeedMultiplier, 0.5f) ? activeTabStyle : buttonStyle)) { enemySpeedMultiplier = 0.5f; }
+        if (GUILayout.Button("1.0x", Mathf.Approximately(enemySpeedMultiplier, 1.0f) ? activeTabStyle : buttonStyle)) { enemySpeedMultiplier = 1.0f; }
+        if (GUILayout.Button("2.0x", Mathf.Approximately(enemySpeedMultiplier, 2.0f) ? activeTabStyle : buttonStyle)) { enemySpeedMultiplier = 2.0f; }
+        GUILayout.EndHorizontal();
+        GUILayout.EndVertical();
+
+        // ALL-BIOME ENEMY SPAWNER
+        GUILayout.BeginVertical(cardBoxStyle);
+        GUILayout.Label("ALL-BIOME ENEMY SPAWNER (ACT I / II / III)", subHeaderStyle);
+
+        GUILayout.BeginHorizontal();
+        for (int b = 0; b < BiomeFilterNames.Length; b++)
+        {
+            if (GUILayout.Button(BiomeFilterNames[b], spawnerBiomeFilter == b ? activeTabStyle : buttonStyle, GUILayout.Height(26f)))
+                spawnerBiomeFilter = b;
+        }
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(6f);
-        GUILayout.Label("Spawn Specific Test Enemy (SpawnA):", labelStyle);
+        // Batch count & route branch selector
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("Slime", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.Slime);
-        if (GUILayout.Button("Goblin", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.Goblin);
-        if (GUILayout.Button("Golem", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.Golem);
+        GUILayout.Label("Count:", smallLabelStyle, GUILayout.Width(46f));
+        int[] counts = { 1, 3, 5 };
+        for (int c = 0; c < counts.Length; c++)
+        {
+            if (GUILayout.Button($"{counts[c]}x", spawnerBatchCount == counts[c] ? activeTabStyle : buttonStyle, GUILayout.Width(38f)))
+                spawnerBatchCount = counts[c];
+        }
+        GUILayout.Space(8f);
+        GUILayout.Label("Route:", smallLabelStyle, GUILayout.Width(44f));
+        var topo = FindAnyObjectByType<MapPathTopology>();
+        int routeCount = topo != null && topo.GetAllRoutes() != null ? Mathf.Clamp(topo.GetAllRoutes().Count, 1, 4) : 1;
+        string[] rLabels = { "A", "B", "C", "D" };
+        for (int r = 0; r < routeCount; r++)
+        {
+            if (GUILayout.Button(rLabels[r], spawnerRouteIndex == r ? activeTabStyle : buttonStyle, GUILayout.Width(32f)))
+                spawnerRouteIndex = r;
+        }
         GUILayout.EndHorizontal();
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button("SandSlime", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.SandSlime);
-        if (GUILayout.Button("IceSlime", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.IceSlime);
-        if (GUILayout.Button("Boss", buttonStyle)) SpawnDebugEnemy(EnemyTypeId.ForestGuardian);
-        GUILayout.EndHorizontal();
+
+        GUILayout.Space(4f);
+        var enemiesToShow = GetEnemiesForBiomeFilter(spawnerBiomeFilter);
+        int cols = 3;
+        for (int i = 0; i < enemiesToShow.Count; i += cols)
+        {
+            GUILayout.BeginHorizontal();
+            for (int c = 0; c < cols; c++)
+            {
+                int idx = i + c;
+                if (idx < enemiesToShow.Count)
+                {
+                    EnemyTypeId id = enemiesToShow[idx];
+                    if (GUILayout.Button(id.ToString(), buttonStyle, GUILayout.Height(26f)))
+                        SpawnDebugEnemy(id, GetSelectedSpawnId(), spawnerBatchCount);
+                }
+                else GUILayout.FlexibleSpace();
+            }
+            GUILayout.EndHorizontal();
+        }
+        GUILayout.EndVertical();
+    }
+
+    private void DrawLiveAIStatesTab()
+    {
+        // 1. Live Weight, Shift & DDA Telemetry + Wave FSM State
+        GUILayout.BeginVertical(cardBoxStyle);
+        GUILayout.Label("WEIGHT, MAP SHIFT & LOSS-STREAK DDA TELEMETRY", subHeaderStyle);
+        var wm = FindAnyObjectByType<WaveManager>();
+        string wmState = wm != null ? $"{wm.State} (Wave {wm.CurrentWaveNumber}/{(wm.IsEndlessSessionActive ? "∞" : wm.TotalWaves.ToString())})" : "No WaveManager";
+        GUILayout.Label($"Wave FSM: <b><color=#7FFFD4>{wmState}</color></b>", labelStyle);
+        GUILayout.Label($"<color=#FFD966>{GetWeightAndDdaTelemetrySummary().Replace("|", "  |  ")}</color>", smallLabelStyle);
+        GUILayout.EndVertical();
+
+        // 2. Selected Entity Inspector
+        if (selectedEntity != null)
+        {
+            GUILayout.BeginVertical(cardBoxStyle);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"SELECTED AI: <color=#FFD966>{selectedEntity.name}</color>", subHeaderStyle);
+            if (GUILayout.Button("Clear", buttonStyle, GUILayout.Width(54f))) Deselect();
+            GUILayout.EndHorizontal();
+
+            var se = selectedEntity.GetComponent<EnemyBase>();
+            var st = selectedEntity.GetComponent<TowerBase>();
+            var ss = selectedEntity.GetComponent<BarrackSoldier>();
+            if (se != null)
+                GUILayout.Label($"State: <b>{GetEnemyAIState(se)}</b>\nHP: {Mathf.CeilToInt(se.Stats.CurrentHealth)}/{Mathf.CeilToInt(se.Stats.MaxHealth)} | Speed: {se.Movement.EffectiveMoveSpeed:0.00}", smallLabelStyle);
+            else if (st != null)
+                GUILayout.Label($"State: <b>{GetTowerAIState(st)}</b>", smallLabelStyle);
+            else if (ss != null)
+                GUILayout.Label($"State: <b>{GetSoldierAIState(ss)}</b>", smallLabelStyle);
+            GUILayout.EndVertical();
+        }
+
+        // 3. All Active Enemies AI States
+        GUILayout.BeginVertical(cardBoxStyle);
+        var enemies = EnemyBase.ActiveEnemies;
+        int eCount = enemies != null ? enemies.Count : 0;
+        GUILayout.Label($"ACTIVE ENEMIES AI ({eCount}) — Click to inspect", subHeaderStyle);
+        if (eCount == 0)
+        {
+            GUILayout.Label("<color=#9AA6B8>No active enemies on the field.</color>", smallLabelStyle);
+        }
+        else
+        {
+            int maxShow = Mathf.Min(eCount, 24);
+            for (int i = 0; i < maxShow; i++)
+            {
+                var e = enemies[i];
+                if (e == null) continue;
+                GUILayout.BeginHorizontal();
+                string eName = e.Definition != null ? e.Definition.DisplayName : e.name;
+                string hpStr = e.Stats != null ? $"{Mathf.CeilToInt(e.Stats.CurrentHealth)}/{Mathf.CeilToInt(e.Stats.MaxHealth)}" : "?";
+                GUILayout.Label($"<b>{eName}</b> ({hpStr}) → <color=#7FFFD4>{GetEnemyAIState(e)}</color>", smallLabelStyle);
+                if (GUILayout.Button("Sel", buttonStyle, GUILayout.Width(38f), GUILayout.Height(20f))) selectedEntity = e.gameObject;
+                GUILayout.EndHorizontal();
+            }
+        }
+        GUILayout.EndVertical();
+
+        // 4. All Placed Towers AI States
+        GUILayout.BeginVertical(cardBoxStyle);
+        var towers = FindObjectsByType<TowerBase>();
+        GUILayout.Label($"PLACED TOWERS AI ({towers.Length})", subHeaderStyle);
+        if (towers.Length == 0)
+        {
+            GUILayout.Label("<color=#9AA6B8>No towers placed yet.</color>", smallLabelStyle);
+        }
+        else
+        {
+            for (int i = 0; i < towers.Length; i++)
+            {
+                var t = towers[i];
+                if (t == null) continue;
+                GUILayout.BeginHorizontal();
+                string tName = t.Definition != null ? t.Definition.DisplayName : t.name;
+                GUILayout.Label($"<b>{tName}</b> → <color=#FFE07D>{GetTowerAIState(t)}</color>", smallLabelStyle);
+                if (GUILayout.Button("Sel", buttonStyle, GUILayout.Width(38f), GUILayout.Height(20f))) selectedEntity = t.gameObject;
+                GUILayout.EndHorizontal();
+            }
+        }
+        GUILayout.EndVertical();
+
+        // 5. All Active Barrack Soldiers AI States
+        GUILayout.BeginVertical(cardBoxStyle);
+        var soldiers = BarrackSoldier.ActiveSoldiers;
+        int sCount = soldiers != null ? soldiers.Count : 0;
+        GUILayout.Label($"BARRACK SOLDIERS AI ({sCount})", subHeaderStyle);
+        if (sCount == 0)
+        {
+            GUILayout.Label("<color=#9AA6B8>No active soldiers.</color>", smallLabelStyle);
+        }
+        else
+        {
+            for (int i = 0; i < sCount; i++)
+            {
+                var s = soldiers[i];
+                if (s == null) continue;
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"<b>Soldier #{i + 1}</b> → <color=#98FF98>{GetSoldierAIState(s)}</color>", smallLabelStyle);
+                if (GUILayout.Button("Sel", buttonStyle, GUILayout.Width(38f), GUILayout.Height(20f))) selectedEntity = s.gameObject;
+                GUILayout.EndHorizontal();
+            }
+        }
+        GUILayout.EndVertical();
     }
 
     private void DrawEconomyBaseTab()
     {
+        GUILayout.BeginVertical(cardBoxStyle);
         GUILayout.Label("ECONOMY & BASE CONTROLS", subHeaderStyle);
         var wallet = FindAnyObjectByType<CoinWallet>();
         var baseHp = FindAnyObjectByType<PlayerBaseHealth>();
@@ -647,23 +1188,36 @@ public class AIDebugPanel : MonoBehaviour
         if (GUILayout.Button("+2000 Coins", buttonStyle, GUILayout.Height(30f))) AddDebugCoins(2000);
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(6f);
+        GUILayout.Space(4f);
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("Heal Base +5", buttonStyle, GUILayout.Height(30f))) HealOrDamageBase(5);
         if (GUILayout.Button("Full Base HP", buttonStyle, GUILayout.Height(30f))) HealOrDamageBase(999);
         if (GUILayout.Button("Damage Base -1", buttonStyle, GUILayout.Height(30f))) HealOrDamageBase(-1);
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(6f);
-        GUI.color = baseGodMode ? new Color(0.25f, 0.92f, 0.50f, 1f) : Color.white;
-        if (GUILayout.Button(baseGodMode ? "Base God Mode: ON" : "Base God Mode: OFF", buttonStyle, GUILayout.Height(30f)))
+        GUILayout.Space(4f);
+        if (GUILayout.Button(baseGodMode ? "Base God Mode: ON" : "Base God Mode: OFF", baseGodMode ? activeTabStyle : buttonStyle, GUILayout.Height(30f)))
         {
             baseGodMode = !baseGodMode;
             statusMessage = $"Base God Mode: {(baseGodMode ? "ON" : "OFF")}.";
         }
-        GUI.color = Color.white;
 
-        GUILayout.Space(6f);
+        GUILayout.Space(4f);
+        GUILayout.BeginHorizontal();
+        GUI.color = new Color(1f, 0.42f, 0.42f, 1f);
+        if (GUILayout.Button("FORCE LOSE (Test DDA)", buttonStyle, GUILayout.Height(32f)))
+        {
+            TriggerForceLose();
+        }
+        GUI.color = new Color(0.38f, 0.96f, 0.56f, 1f);
+        if (GUILayout.Button("FORCE WIN (Regen +Wt)", buttonStyle, GUILayout.Height(32f)))
+        {
+            TriggerForceWin();
+        }
+        GUI.color = Color.white;
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(4f);
         if (GUILayout.Button("Unlock All Campaign Towers & Mastery", buttonStyle, GUILayout.Height(30f)))
         {
             var cfg = GearProgressionService.Config;
@@ -678,10 +1232,12 @@ public class AIDebugPanel : MonoBehaviour
                 }
             statusMessage = "Unlocked all campaign levels, towers & Gear Mastery!";
         }
+        GUILayout.EndVertical();
     }
 
     private void DrawSimCombatTab()
     {
+        GUILayout.BeginVertical(cardBoxStyle);
         GUILayout.Label("SIMULATION SPEED & CAMERA", subHeaderStyle);
         GUILayout.Label($"Active Time Scale: <b>{Time.timeScale:0.00}x</b>", labelStyle);
 
@@ -694,7 +1250,7 @@ public class AIDebugPanel : MonoBehaviour
         if (GUILayout.Button("0x", buttonStyle, GUILayout.Height(30f))) SetDebugTimeScale(0f);
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(8f);
+        GUILayout.Space(6f);
         var camCtrl = FindAnyObjectByType<GameplayCameraController>();
         string camInfo = camCtrl != null ? $"Zoom={camCtrl.CurrentZoomValue:0.0} | NoVoid={camCtrl.IsWithinNoVoidBounds()}" : "N/A";
         GUILayout.Label($"Camera: {camInfo}", labelStyle);
@@ -704,13 +1260,14 @@ public class AIDebugPanel : MonoBehaviour
             statusMessage = "Camera reset cleanly to active map framing.";
         }
 
-        GUILayout.Space(6f);
+        GUILayout.Space(4f);
         if (GUILayout.Button("Clear All Placed Towers (Restore Pedestals)", buttonStyle, GUILayout.Height(30f)))
         {
             var placer = FindAnyObjectByType<TowerPlacementController>();
             if (placer != null) placer.ClearPlacedTowers();
             statusMessage = "Cleared all placed towers and restored stone pedestals.";
         }
+        GUILayout.EndVertical();
     }
 
     private static bool IsOnGameplayScene() => FindAnyObjectByType<ArenaGrid>() != null;

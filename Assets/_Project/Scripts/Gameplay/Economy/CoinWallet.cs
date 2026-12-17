@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Crystalforge.Gameplay.Base;
+using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Enemies;
 using Crystalforge.Gameplay.Level;
 using Crystalforge.Gameplay.Progression;
@@ -48,6 +49,7 @@ namespace Crystalforge.Gameplay.Economy
 
         public LevelEconomyConfig EconomyConfig => economyConfig;
         public int CurrentCoins => currentCoins;
+        public int LastAppliedDdaBonusCoins { get; private set; }
         public int TotalCoinsEarned => totalCoinsEarned;
         public int TotalCoinsSpent => totalCoinsSpent;
         public bool HasInitializedStartingCoins => hasInitializedStartingCoins;
@@ -99,9 +101,15 @@ namespace Crystalforge.Gameplay.Economy
 
             if (!hasInitializedStartingCoins)
             {
+                if (!GearProgressionService.HasActiveSlot) GearProgressionService.SelectSlot(0, createIfMissing: true);
                 int configuredStart = economyConfig != null ? economyConfig.StartingCoins : 0;
                 int effectiveStart = GearProgressionService.GetEffectiveStartingCoins(configuredStart);
-                InitializeStartingBalance(effectiveStart);
+                EndlessModeId? activeEndless = EndlessModeSessionController.IsSessionActive
+                    ? (EndlessModeId?)EndlessModeSessionController.ActiveMode
+                    : null;
+                int ddaBonus = GearProgressionService.GetActiveDdaBonusStartingCoins(gameObject.scene.name, activeEndless);
+                LastAppliedDdaBonusCoins = ddaBonus;
+                InitializeStartingBalance(effectiveStart + ddaBonus);
             }
         }
 
@@ -226,6 +234,26 @@ namespace Crystalforge.Gameplay.Economy
 
             RecordAndNotify(-amount, previous, currentCoins, CoinSource.Spend, reason ?? "Spend");
             return true;
+        }
+
+        /// <summary>
+        /// Sets the wallet balance directly for an Endless Mode stage/win transition
+        /// (e.g., remainingGold + 100 + 100 * 0.25 * winCount) and notifies HUD/listeners immediately.
+        /// </summary>
+        public int SetBalanceForEndlessTransition(int newBalance, string reason = "Endless Stage Carryover Gold")
+        {
+            int safeBalance = Mathf.Max(0, newBalance);
+            int previous = currentCoins;
+            int delta = safeBalance - previous;
+            currentCoins = safeBalance;
+            if (delta > 0)
+            {
+                totalCoinsEarned += delta;
+            }
+            hasInitializedStartingCoins = true;
+
+            RecordAndNotify(delta, previous, currentCoins, CoinSource.StartingCoins, reason ?? "Endless Stage Carryover Gold");
+            return currentCoins;
         }
 
         private void HandleEnemyDied(EnemyBase enemy)
