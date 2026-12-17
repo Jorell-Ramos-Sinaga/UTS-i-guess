@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 2603514330807569749}
   - component: {fileID: 1173881635840251734}
   - component: {fileID: 817494765094961690}
+  - component: {fileID: 766038988532193633}
   m_Layer: 0
   m_Name: PLACEHOLDER_BasicTower
   m_TagString: Untagged
@@ -118,7 +119,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3491269503015922722}
@@ -139,6 +140,13 @@ MonoBehaviour:
   definition: {fileID: 0}
   occupiedCoordinate: {x: 0, y: 0}
   hasOccupiedCell: 0
+  currentLevel: 1
+  skillTierPurchased: 0
+  isCannonBlastUnlocked: 0
+  isCannonBlastUpgraded: 0
+  isArcherSkillUnlocked: 0
+  isArcherSkillUpgraded: 0
+  totalCoinsInvested: 0
 --- !u!114 &817494765094961690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,11 +162,36 @@ MonoBehaviour:
   attackRange: 5.5
   attackInterval: 0.8
   attackDamage: 15
+  targetingPriority: 0
   projectilePrefab: {fileID: 5722907865489941535, guid: ce1af31d407798744bf6c590cfdfc490, type: 3}
   projectileSpeed: 14
+  firePoint: {fileID: 0}
   firePointOffset: {x: 0, y: 1.75, z: 0}
+  rotatingHead: {fileID: 0}
+  aimRotationSpeed: 14
   showRangeGizmo: 0
   rangeGizmoColor: {r: 0.2, g: 0.85, b: 1, a: 0.75}
+--- !u!65 &766038988532193633
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1237610011958228051}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.25, y: 1.5, z: 1.25}
+  m_Center: {x: 0, y: 0.75, z: 0}
 --- !u!1 &5226873467096246123
 GameObject:
   m_ObjectHideFlags: 0

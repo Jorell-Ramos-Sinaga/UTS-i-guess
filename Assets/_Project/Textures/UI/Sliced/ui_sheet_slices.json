@@ -1,0 +1,277 @@
+{
+  "sheetWidth": 2720,
+  "sheetHeight": 1530,
+  "detectedCount": 27,
+  "elements": [
+    {
+      "name": "btn_wide_normal",
+      "xMin": 104,
+      "yMin": 115,
+      "xMax": 627,
+      "yMax": 362,
+      "width": 524,
+      "height": 248,
+      "file": "Assets/_Project/Textures/UI/Sliced/btn_wide_normal.png"
+    },
+    {
+      "name": "btn_wide_hover",
+      "xMin": 677,
+      "yMin": 96,
+      "xMax": 1249,
+      "yMax": 385,
+      "width": 573,
+      "height": 290,
+      "file": "Assets/_Project/Textures/UI/Sliced/btn_wide_hover.png"
+    },
+    {
+      "name": "btn_medium",
+      "xMin": 1301,
+      "yMin": 151,
+      "xMax": 1681,
+      "yMax": 326,
+      "width": 381,
+      "height": 176,
+      "file": "Assets/_Project/Textures/UI/Sliced/btn_medium.png"
+    },
+    {
+      "name": "btn_small",
+      "xMin": 1752,
+      "yMin": 163,
+      "xMax": 1992,
+      "yMax": 313,
+      "width": 241,
+      "height": 151,
+      "file": "Assets/_Project/Textures/UI/Sliced/btn_small.png"
+    },
+    {
+      "name": "banner_header",
+      "xMin": 2064,
+      "yMin": 103,
+      "xMax": 2634,
+      "yMax": 360,
+      "width": 571,
+      "height": 258,
+      "file": "Assets/_Project/Textures/UI/Sliced/banner_header.png"
+    },
+    {
+      "name": "slider_full",
+      "xMin": 103,
+      "yMin": 493,
+      "xMax": 1446,
+      "yMax": 713,
+      "width": 1344,
+      "height": 221,
+      "file": "Assets/_Project/Textures/UI/Sliced/slider_full.png"
+    },
+    {
+      "name": "panel_wide",
+      "xMin": 1545,
+      "yMin": 422,
+      "xMax": 2097,
+      "yMax": 766,
+      "width": 553,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced/panel_wide.png"
+    },
+    {
+      "name": "panel_square",
+      "xMin": 2184,
+      "yMin": 438,
+      "xMax": 2513,
+      "yMax": 765,
+      "width": 330,
+      "height": 328,
+      "file": "Assets/_Project/Textures/UI/Sliced/panel_square.png"
+    },
+    {
+      "name": "icon_round_play",
+      "xMin": 104,
+      "yMin": 840,
+      "xMax": 368,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_play.png"
+    },
+    {
+      "name": "icon_round_options",
+      "xMin": 425,
+      "yMin": 840,
+      "xMax": 689,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_options.png"
+    },
+    {
+      "name": "icon_round_sound",
+      "xMin": 746,
+      "yMin": 840,
+      "xMax": 1010,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_sound.png"
+    },
+    {
+      "name": "icon_round_compass",
+      "xMin": 1067,
+      "yMin": 840,
+      "xMax": 1331,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_compass.png"
+    },
+    {
+      "name": "icon_round_close",
+      "xMin": 1388,
+      "yMin": 840,
+      "xMax": 1652,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_close.png"
+    },
+    {
+      "name": "icon_round_upgrade",
+      "xMin": 1709,
+      "yMin": 840,
+      "xMax": 1973,
+      "yMax": 1104,
+      "width": 265,
+      "height": 265,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_round_upgrade.png"
+    },
+    {
+      "name": "icon_sq_sword",
+      "xMin": 113,
+      "yMin": 1187,
+      "xMax": 359,
+      "yMax": 1435,
+      "width": 247,
+      "height": 249,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_sword.png"
+    },
+    {
+      "name": "icon_sq_tower",
+      "xMin": 433,
+      "yMin": 1188,
+      "xMax": 680,
+      "yMax": 1435,
+      "width": 248,
+      "height": 248,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_tower.png"
+    },
+    {
+      "name": "icon_sq_coin",
+      "xMin": 755,
+      "yMin": 1188,
+      "xMax": 1001,
+      "yMax": 1435,
+      "width": 247,
+      "height": 248,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_coin.png"
+    },
+    {
+      "name": "icon_sq_shield",
+      "xMin": 1076,
+      "yMin": 1188,
+      "xMax": 1322,
+      "yMax": 1435,
+      "width": 247,
+      "height": 248,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_shield.png"
+    },
+    {
+      "name": "icon_sq_shop",
+      "xMin": 1397,
+      "yMin": 1187,
+      "xMax": 1643,
+      "yMax": 1435,
+      "width": 247,
+      "height": 249,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_shop.png"
+    },
+    {
+      "name": "icon_sq_endless",
+      "xMin": 1719,
+      "yMin": 1188,
+      "xMax": 1965,
+      "yMax": 1435,
+      "width": 247,
+      "height": 248,
+      "file": "Assets/_Project/Textures/UI/Sliced/icon_sq_endless.png"
+    },
+    {
+      "name": "arrow_left",
+      "xMin": 2050,
+      "yMin": 1258,
+      "xMax": 2143,
+      "yMax": 1368,
+      "width": 94,
+      "height": 111,
+      "file": "Assets/_Project/Textures/UI/Sliced/arrow_left.png"
+    },
+    {
+      "name": "arrow_right",
+      "xMin": 2194,
+      "yMin": 1258,
+      "xMax": 2287,
+      "yMax": 1368,
+      "width": 94,
+      "height": 111,
+      "file": "Assets/_Project/Textures/UI/Sliced/arrow_right.png"
+    },
+    {
+      "name": "arrow_up",
+      "xMin": 2340,
+      "yMin": 1192,
+      "xMax": 2450,
+      "yMax": 1284,
+      "width": 111,
+      "height": 93,
+      "file": "Assets/_Project/Textures/UI/Sliced/arrow_up.png"
+    },
+    {
+      "name": "arrow_down",
+      "xMin": 2340,
+      "yMin": 1342,
+      "xMax": 2450,
+      "yMax": 1434,
+      "width": 111,
+      "height": 93,
+      "file": "Assets/_Project/Textures/UI/Sliced/arrow_down.png"
+    },
+    {
+      "name": "check_yes",
+      "xMin": 2504,
+      "yMin": 1198,
+      "xMax": 2611,
+      "yMax": 1284,
+      "width": 108,
+      "height": 87,
+      "file": "Assets/_Project/Textures/UI/Sliced/check_yes.png"
+    },
+    {
+      "name": "cross_no",
+      "xMin": 2514,
+      "yMin": 1342,
+      "xMax": 2599,
+      "yMax": 1428,
+      "width": 86,
+      "height": 87,
+      "file": "Assets/_Project/Textures/UI/Sliced/cross_no.png"
+    },
+    {
+      "name": "slider_knob",
+      "xMin": 902,
+      "yMin": 493,
+      "xMax": 1037,
+      "yMax": 713,
+      "width": 136,
+      "height": 221,
+      "file": "Assets/_Project/Textures/UI/Sliced/slider_knob.png"
+    }
+  ]
+}

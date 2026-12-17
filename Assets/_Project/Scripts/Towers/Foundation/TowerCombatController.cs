@@ -138,6 +138,20 @@ namespace Crystalforge.Gameplay.Towers
         }
 
         /// <summary>
+        /// Applies an immediate stat delta from the 3-choice in-level Tower Upgrade popup.
+        /// </summary>
+        public void ApplyStatUpgradeDelta(float rangeDelta, float damageDelta, float intervalMultiplier = 1f)
+        {
+            attackRange = Mathf.Max(0.5f, attackRange + rangeDelta);
+            attackDamage = Mathf.Max(0.1f, attackDamage + damageDelta);
+            if (intervalMultiplier > 0f && !Mathf.Approximately(intervalMultiplier, 1f))
+            {
+                attackInterval = Mathf.Max(0.12f, attackInterval * intervalMultiplier);
+                cooldownTimer = Mathf.Min(cooldownTimer, attackInterval);
+            }
+        }
+
+        /// <summary>
         /// Configures active Cannon Blast AoE parameters (radius <= 0 disables AoE).
         /// </summary>
         public void ConfigureCannonBlast(float radius, float aoeDamageMultiplier)
@@ -434,7 +448,11 @@ namespace Crystalforge.Gameplay.Towers
             if (PlayerBaseHealth.IsAnyBaseDefeated) return;
             if (projectilePrefab == null || target == null || !target.IsAlive) return;
 
-            Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position + firePointOffset;
+            Vector3 scaledOffset = new Vector3(
+                firePointOffset.x * transform.lossyScale.x,
+                firePointOffset.y * transform.lossyScale.y,
+                firePointOffset.z * transform.lossyScale.z);
+            Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position + scaledOffset;
             GameObject projGo = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
             BasicProjectile projectile = projGo.GetComponent<BasicProjectile>();
 

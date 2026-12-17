@@ -1,0 +1,93 @@
+{
+  "icon_range": {
+    "file": "icon_range.png",
+    "size": [
+      329,
+      329
+    ]
+  },
+  "icon_damage": {
+    "file": "icon_damage.png",
+    "size": [
+      316,
+      310
+    ]
+  },
+  "icon_attack_speed": {
+    "file": "icon_attack_speed.png",
+    "size": [
+      345,
+      311
+    ]
+  },
+  "icon_defense_hp": {
+    "file": "icon_defense_hp.png",
+    "size": [
+      310,
+      314
+    ]
+  },
+  "icon_duration": {
+    "file": "icon_duration.png",
+    "size": [
+      330,
+      316
+    ]
+  },
+  "icon_aoe": {
+    "file": "icon_aoe.png",
+    "size": [
+      353,
+      316
+    ]
+  },
+  "icon_chain": {
+    "file": "icon_chain.png",
+    "size": [
+      317,
+      316
+    ]
+  },
+  "icon_magic": {
+    "file": "icon_magic.png",
+    "size": [
+      310,
+      316
+    ]
+  },
+  "icon_upgrade_arrows": {
+    "file": "icon_upgrade_arrows.png",
+    "size": [
+      326,
+      367
+    ]
+  },
+  "icon_boots": {
+    "file": "icon_boots.png",
+    "size": [
+      338,
+      339
+    ]
+  },
+  "icon_forge": {
+    "file": "icon_forge.png",
+    "size": [
+      340,
+      318
+    ]
+  },
+  "icon_coins": {
+    "file": "icon_coins.png",
+    "size": [
+      309,
+      318
+    ]
+  },
+  "icon_skill_book": {
+    "file": "icon_skill_book.png",
+    "size": [
+      317,
+      317
+    ]
+  }
+}

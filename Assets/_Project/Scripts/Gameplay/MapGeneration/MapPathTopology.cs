@@ -60,6 +60,12 @@ namespace Crystalforge.Gameplay.Map
         [SerializeField] private ArenaPath spawnARoute;
         [SerializeField] private ArenaPath spawnBRoute;
         [SerializeField] private ArenaPath spawnCRoute;
+        [Tooltip("Optional 4th branch route for Very Hard / Extreme 4-branch maps.")]
+        [SerializeField] private ArenaPath spawnDRoute;
+
+        [Header("Topology Mode")]
+        [Tooltip("When true, allows flexible 1-, 2-, 3-, or 4-branch sawtooth topologies (any valid assigned routes terminating at the shared Base) and maps wave SpawnIds cleanly onto active branches.")]
+        [SerializeField] private bool allowFlexibleBranchTopology = false;
 
         [Header("Optional Shared Base & Grid Validation References")]
         [Tooltip("Optional explicit Shared Base Transform. When assigned, all three routes must terminate at this position.")]
@@ -86,12 +92,31 @@ namespace Crystalforge.Gameplay.Map
         [SerializeField] private Color connectedJointColor = new Color(0.15f, 1.0f, 0.95f, 1.0f);
         [SerializeField] private Color invalidGizmoColor = new Color(1.0f, 0.15f, 0.20f, 1.0f);
 
-        private readonly List<Vector3> cachedSpawnPositions = new List<Vector3>(3);
-        private readonly List<ArenaPath> cachedAllRoutes = new List<ArenaPath>(3);
+        private readonly List<Vector3> cachedSpawnPositions = new List<Vector3>(4);
+        private readonly List<ArenaPath> cachedAllRoutes = new List<ArenaPath>(4);
+        private int flexibleSpawnDRotator;
 
         public ArenaPath SpawnARoute => spawnARoute;
         public ArenaPath SpawnBRoute => spawnBRoute;
         public ArenaPath SpawnCRoute => spawnCRoute;
+        public ArenaPath SpawnDRoute => spawnDRoute;
+        public bool AllowFlexibleBranchTopology
+        {
+            get => allowFlexibleBranchTopology;
+            set => allowFlexibleBranchTopology = value;
+        }
+        public int ActiveBranchCount
+        {
+            get
+            {
+                int count = 0;
+                if (spawnARoute != null) count++;
+                if (spawnBRoute != null) count++;
+                if (spawnCRoute != null) count++;
+                if (spawnDRoute != null) count++;
+                return count;
+            }
+        }
         public Transform SharedBaseTransform => sharedBaseTransform;
         public ArenaGrid Grid => arenaGrid;
 
@@ -151,8 +176,37 @@ namespace Crystalforge.Gameplay.Map
                 return false;
             }
 
+            if (allowFlexibleBranchTopology)
+            {
+                route = ResolveFlexibleRoute(spawnId);
+                return route != null;
+            }
+
             route = GetRawRouteReference(spawnId);
             return route != null;
+        }
+
+        private ArenaPath ResolveFlexibleRoute(SpawnId spawnId)
+        {
+            var active = new List<ArenaPath>(4);
+            if (spawnARoute != null) active.Add(spawnARoute);
+            if (spawnBRoute != null) active.Add(spawnBRoute);
+            if (spawnCRoute != null) active.Add(spawnCRoute);
+            if (spawnDRoute != null) active.Add(spawnDRoute);
+            if (active.Count == 0) return null;
+
+            // On 4-branch maps, alternate SpawnC requests between SpawnC and SpawnD so all 4 branches receive enemies
+            if (spawnId == SpawnId.SpawnC && spawnCRoute != null && spawnDRoute != null)
+            {
+                flexibleSpawnDRotator = (flexibleSpawnDRotator + 1) & 1;
+                return flexibleSpawnDRotator == 0 ? spawnCRoute : spawnDRoute;
+            }
+
+            ArenaPath direct = GetRawRouteReference(spawnId);
+            if (direct != null) return direct;
+
+            int idx = Mathf.Abs((int)spawnId) % active.Count;
+            return active[idx];
         }
 
         /// <summary>
@@ -189,14 +243,15 @@ namespace Crystalforge.Gameplay.Map
                 return cachedSpawnPositions;
             }
 
-            cachedSpawnPositions.Add(spawnARoute.SpawnPosition);
-            cachedSpawnPositions.Add(spawnBRoute.SpawnPosition);
-            cachedSpawnPositions.Add(spawnCRoute.SpawnPosition);
+            if (spawnARoute != null) cachedSpawnPositions.Add(spawnARoute.SpawnPosition);
+            if (spawnBRoute != null) cachedSpawnPositions.Add(spawnBRoute.SpawnPosition);
+            if (spawnCRoute != null) cachedSpawnPositions.Add(spawnCRoute.SpawnPosition);
+            if (spawnDRoute != null) cachedSpawnPositions.Add(spawnDRoute.SpawnPosition);
             return cachedSpawnPositions;
         }
 
         /// <summary>
-        /// Returns all three resolved ArenaPath instances [SpawnA, SpawnB, SpawnC] when valid, or an empty list if invalid.
+        /// Returns all resolved ArenaPath instances when valid, or an empty list if invalid.
         /// </summary>
         public IReadOnlyList<ArenaPath> GetAllRoutes()
         {
@@ -206,9 +261,10 @@ namespace Crystalforge.Gameplay.Map
                 return cachedAllRoutes;
             }
 
-            cachedAllRoutes.Add(spawnARoute);
-            cachedAllRoutes.Add(spawnBRoute);
-            cachedAllRoutes.Add(spawnCRoute);
+            if (spawnARoute != null) cachedAllRoutes.Add(spawnARoute);
+            if (spawnBRoute != null) cachedAllRoutes.Add(spawnBRoute);
+            if (spawnCRoute != null) cachedAllRoutes.Add(spawnCRoute);
+            if (spawnDRoute != null) cachedAllRoutes.Add(spawnDRoute);
             return cachedAllRoutes;
         }
 
@@ -224,6 +280,7 @@ namespace Crystalforge.Gameplay.Map
             AddRouteEndpointsIfPresent(spawnARoute, results);
             AddRouteEndpointsIfPresent(spawnBRoute, results);
             AddRouteEndpointsIfPresent(spawnCRoute, results);
+            AddRouteEndpointsIfPresent(spawnDRoute, results);
 
             if (sharedBaseTransform != null)
             {
@@ -386,6 +443,12 @@ namespace Crystalforge.Gameplay.Map
                     errors.AddRange(gridErrors);
                     return false;
                 }
+            }
+
+            // Flexible 1..4 branch sawtooth topology validation
+            if (allowFlexibleBranchTopology)
+            {
+                return ValidateFlexibleTopology(endpointTol, errors);
             }
 
             // 1. Non-null and distinct ArenaPath component references
@@ -995,6 +1058,43 @@ namespace Crystalforge.Gameplay.Map
                 if (d < best) best = d;
             }
             return best;
+        }
+
+        private bool ValidateFlexibleTopology(float endpointTol, List<string> errors)
+        {
+            var active = new List<(string label, ArenaPath route)>(4);
+            if (spawnARoute != null) active.Add(("SpawnA", spawnARoute));
+            if (spawnBRoute != null) active.Add(("SpawnB", spawnBRoute));
+            if (spawnCRoute != null) active.Add(("SpawnC", spawnCRoute));
+            if (spawnDRoute != null) active.Add(("SpawnD", spawnDRoute));
+
+            if (active.Count == 0)
+            {
+                errors.Add("Flexible topology requires at least one assigned route (SpawnA).");
+                return false;
+            }
+
+            Vector3 targetBase = sharedBaseTransform != null
+                ? sharedBaseTransform.position
+                : active[0].route.BasePosition;
+
+            for (int i = 0; i < active.Count; i++)
+            {
+                var (label, route) = active[i];
+                if (!route.ValidateRoute(out string routeErr, endpointTol))
+                {
+                    errors.Add($"{label} route invalid: {routeErr}");
+                    continue;
+                }
+
+                float baseDist = Vector2.Distance(ToXZ(route.BasePosition), ToXZ(targetBase));
+                if (baseDist > endpointTol)
+                {
+                    errors.Add($"{label} route does not terminate at shared Base (distance={baseDist:F3}).");
+                }
+            }
+
+            return errors.Count == 0;
         }
 
         private ArenaPath GetRawRouteReference(SpawnId spawnId)

@@ -36,6 +36,9 @@ namespace Crystalforge.Gameplay.UI
         [SerializeField] private TowerPlacementController placementController;
         [SerializeField] private PrototypeStatusDisplay prototypeStatusDisplay;
 
+        [Header("uGUI Gameplay HUD Panel (Powered by gameplay_ui.png)")]
+        [SerializeField] private GameplayHudPanelController hudPanel;
+
         [Header("Display Settings")]
         [SerializeField] private bool showHud = true;
         [SerializeField] private bool allowPauseHotkey = true;
@@ -142,6 +145,11 @@ namespace Crystalforge.Gameplay.UI
         {
             if (isPaused) ResumeGame();
             else PauseGame();
+        }
+
+        public void OpenOptions()
+        {
+            OpenSettings();
         }
 
         public void OpenSettings()
@@ -325,7 +333,21 @@ namespace Crystalforge.Gameplay.UI
             if (!showHud) return;
             ResolveReferences();
 
-            // Top-right compact Gameplay Action Bar (Coins, Wave, Base HP, Start Wave, Speed 1x/1.5x/2x, Pause, Settings, Camera)
+            if (hudPanel != null)
+            {
+                if (hudPanel.IsHudHidden) return;
+                if (selectedTower != null && !isPaused && !IsLevelTerminal())
+                {
+                    DrawSelectedTowerPanel();
+                }
+                if (IsLevelTerminal())
+                {
+                    DrawEndStateActions();
+                }
+                return;
+            }
+
+            // Legacy OnGUI fallback when no uGUI GameplayHudPanelController is assigned
             float barW = 315f;
             Rect topRight = new Rect(Screen.width - barW - 12f, 12f, barW, 166f);
             GUI.Box(topRight, string.Empty);
@@ -481,21 +503,21 @@ namespace Crystalforge.Gameplay.UI
             }
             else
             {
-                GUILayout.Label($"<b>{(uiLabels != null ? uiLabels.pausedTitle : "GAME PAUSED")}</b>");
+                GUILayout.Label($"<b>{(uiLabels != null ? uiLabels.pausedTitle : GameSettingsService.GetLocalized("GAME PAUSED", "PERMAINAN DIJEDA"))}</b>");
                 GUILayout.Space(8f);
-                if (GUILayout.Button(uiLabels != null ? uiLabels.resumeButtonLabel : "Resume", GUILayout.Height(32f)))
+                if (GUILayout.Button(GameSettingsService.GetLocalized("Resume", "Lanjutkan"), GUILayout.Height(32f)))
                 {
                     ResumeGame();
                 }
-                if (GUILayout.Button(uiLabels != null ? uiLabels.settingsButtonLabel : "Settings", GUILayout.Height(30f)))
+                if (GUILayout.Button(GameSettingsService.GetLocalized("Options", "Pengaturan"), GUILayout.Height(30f)))
                 {
-                    OpenSettings();
+                    OpenOptions();
                 }
-                if (GUILayout.Button(uiLabels != null ? uiLabels.restartButtonLabel : "Restart Map", GUILayout.Height(30f)))
+                if (GUILayout.Button(uiLabels != null ? uiLabels.restartButtonLabel : GameSettingsService.GetLocalized("Restart Map", "Ulangi Peta"), GUILayout.Height(30f)))
                 {
                     RestartCurrentScene();
                 }
-                if (GUILayout.Button(uiLabels != null ? uiLabels.mainMenuButtonLabel : "Main Menu", GUILayout.Height(30f)))
+                if (GUILayout.Button(GameSettingsService.GetLocalized("Main Menu", "Menu Utama"), GUILayout.Height(30f)))
                 {
                     ReturnToMainMenu();
                 }

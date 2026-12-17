@@ -2,9 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Crystalforge.Gameplay;
 using Crystalforge.Gameplay.Endless;
 using Crystalforge.Gameplay.Progression;
+
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace Crystalforge.Gameplay.UI
 {
@@ -12,7 +17,17 @@ namespace Crystalforge.Gameplay.UI
     {
         MainMenu = 0,
         MapSelection = 1,
-        Settings = 2
+        Settings = 2,
+        TitleScreen = 3,
+        SaveFiles = 4,
+        Help = 5
+    }
+
+    public enum SaveFilesPanelMode
+    {
+        NewGame = 0,
+        Continue = 1,
+        LoadGame = 2
     }
 
     /// <summary>
@@ -44,10 +59,54 @@ namespace Crystalforge.Gameplay.UI
         [Min(360f)] [SerializeField] private float referenceHeight = 720f;
         [SerializeField] private Color menuBackdropColor = new Color(0.07f, 0.09f, 0.14f, 1f);
 
+        [Header("Title Screen -> Main Menu Transition (uGUI Canvas)")]
+        [SerializeField] private bool startOnTitleScreen = true;
+        [Min(0.1f)] [SerializeField] private float titleTransitionDuration = 0.5f;
+        [Min(0.5f)] [SerializeField] private float promptPulseSpeed = 2.6f;
+        [SerializeField] private CanvasGroup blurredBgGroup;
+        [SerializeField] private CanvasGroup dimOverlayGroup;
+        [SerializeField] private RectTransform titleLogoRect;
+        [SerializeField] private CanvasGroup titleLogoGroup;
+        [SerializeField] private CanvasGroup pressAnyKeyGroup;
+        [SerializeField] private CanvasGroup mainMenuButtonsGroup;
+        [SerializeField] private Vector2 titleLogoCenterPos = new Vector2(0f, 125f);
+        [SerializeField] private Vector3 titleLogoCenterScale = Vector3.one;
+        [SerializeField] private Vector2 titleLogoHeaderPos = new Vector2(0f, 355f);
+        [SerializeField] private Vector3 titleLogoHeaderScale = new Vector3(0.72f, 0.72f, 1f);
+
+        [Header("uGUI Modal Panels (Built with ui_sheet & ui_sheet_2)")]
+        [SerializeField] private SettingsPanelController settingsPanel;
+        [SerializeField] private SaveFilesPanelController saveFilesPanel;
+        [SerializeField] private HelpPanelController helpPanel;
+        [SerializeField] private MapSelectionPanelController mapSelectionPanel;
+        [SerializeField] private UpgradeShopPanelController upgradeShopPanel;
+
+        [Header("Localized Canvas Button Labels (Optional)")]
+        [SerializeField] private Text newGameButtonLabelText;
+        [SerializeField] private Text continueButtonLabelText;
+        [SerializeField] private Text loadGameButtonLabelText;
+        [SerializeField] private Text optionsButtonLabelText;
+        [SerializeField] private Text helpButtonLabelText;
+        [SerializeField] private Text exitButtonLabelText;
+        [SerializeField] private Text pressAnyKeyLabelText;
+
+        private bool isTransitioningFromTitle;
+        private float titleTransitionElapsed;
+        private float titleTransitionProgress;
+        private float promptPulseTimer;
+        private SaveFilesPanelMode saveFilesMode = SaveFilesPanelMode.Continue;
+        private int highlightedSaveSlotIndex = 0;
+        private bool returnToMapSelectionAfterSettings;
+
         public float ReferenceWidth => referenceWidth;
         public float ReferenceHeight => referenceHeight;
         public float LastAppliedUiScale { get; private set; } = 1f;
         public Rect LastFramedPanelRect { get; private set; }
+        public bool HasTitleCanvas => titleLogoRect != null && mainMenuButtonsGroup != null;
+        public bool IsTransitioningFromTitle => isTransitioningFromTitle;
+        public float TitleTransitionProgress => titleTransitionProgress;
+        public SaveFilesPanelMode CurrentSaveFilesMode => saveFilesMode;
+        public int HighlightedSaveSlotIndex => highlightedSaveSlotIndex;
 
         [Header("Runtime State (Read-Only)")]
         [SerializeField] private MainMenuViewState currentView = MainMenuViewState.MainMenu;
@@ -133,6 +192,7 @@ namespace Crystalforge.Gameplay.UI
                 int focusAct = pendingScrollActIndex;
                 ClearPendingNavigation();
 
+                CompleteTitleTransitionImmediate();
                 ShowMapSelection();
                 if (focusAct >= 1 && focusAct <= 3)
                 {
@@ -142,26 +202,366 @@ namespace Crystalforge.Gameplay.UI
                 {
                     OpenUpgradeShop();
                 }
+                return;
             }
+
+            if (startOnTitleScreen && HasTitleCanvas)
+            {
+                EnterTitleScreenState();
+            }
+            else
+            {
+                CompleteTitleTransitionImmediate();
+                ApplyCanvasVisibilityForCurrentView();
+            }
+        }
+
+        private void Update()
+        {
+            if (!HasTitleCanvas) return;
+
+            if (currentView == MainMenuViewState.TitleScreen && !isTransitioningFromTitle)
+            {
+                promptPulseTimer += Time.unscaledDeltaTime * promptPulseSpeed;
+                if (pressAnyKeyGroup != null)
+                {
+                    float pulse = 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Sin(promptPulseTimer));
+                    pressAnyKeyGroup.alpha = pulse;
+                }
+
+                if (WasAnyContinueInputPressed())
+                {
+                    TriggerTitleToMainMenuTransition();
+                }
+            }
+            else if (isTransitioningFromTitle)
+            {
+                titleTransitionElapsed += Time.unscaledDeltaTime;
+                float rawT = Mathf.Clamp01(titleTransitionElapsed / Mathf.Max(0.05f, titleTransitionDuration));
+                titleTransitionProgress = Mathf.SmoothStep(0f, 1f, rawT);
+                ApplyTitleTransitionVisuals(titleTransitionProgress);
+
+                if (rawT >= 1f)
+                {
+                    isTransitioningFromTitle = false;
+                    titleTransitionProgress = 1f;
+                    SetView(MainMenuViewState.MainMenu);
+                    ApplyCanvasVisibilityForCurrentView();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Begins the smooth 0.5s transition from Title Screen (Phase A) to Main Menu (Phase B).
+        /// </summary>
+        public void TriggerTitleToMainMenuTransition()
+        {
+            if (currentView != MainMenuViewState.TitleScreen || isTransitioningFromTitle) return;
+            isTransitioningFromTitle = true;
+            titleTransitionElapsed = 0f;
+            titleTransitionProgress = 0f;
+        }
+
+        private void OnEnable()
+        {
+            GameSettingsService.OnSettingsChanged -= RefreshLocalizedCanvasLabels;
+            GameSettingsService.OnSettingsChanged += RefreshLocalizedCanvasLabels;
+            RefreshLocalizedCanvasLabels();
+        }
+
+        private void OnDisable()
+        {
+            GameSettingsService.OnSettingsChanged -= RefreshLocalizedCanvasLabels;
+        }
+
+        public void QuitGame()
+        {
+            GameSettingsService.Save();
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
+        public void OnQuickPlayClicked()
+        {
+            LaunchFirstPlayableMap();
+        }
+
+        public void ShowSaveFiles(SaveFilesPanelMode mode)
+        {
+            CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
+            saveFilesMode = mode;
+            highlightedSaveSlotIndex = FindMostRecentActiveSlotIndex();
+            if (saveFilesPanel != null)
+            {
+                saveFilesPanel.BindOwner(this);
+                saveFilesPanel.OpenWithMode(saveFilesMode, highlightedSaveSlotIndex);
+            }
+            SetView(MainMenuViewState.SaveFiles);
+        }
+
+        public void OnNewGameClicked()
+        {
+            ShowSaveFiles(SaveFilesPanelMode.NewGame);
+        }
+
+        public void OnContinueClicked()
+        {
+            CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
+            highlightedSaveSlotIndex = FindMostRecentActiveSlotIndex();
+            GearProgressionService.SelectSlot(highlightedSaveSlotIndex);
+            GearProgressionService.SaveActiveSlot();
+            ShowMapSelection();
+        }
+
+        public void OnLoadGameClicked()
+        {
+            ShowSaveFiles(SaveFilesPanelMode.LoadGame);
+        }
+
+        public void ShowHelp()
+        {
+            CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
+            SetView(MainMenuViewState.Help);
+        }
+
+        public void RefreshLocalizedCanvasLabels()
+        {
+            if (newGameButtonLabelText != null) newGameButtonLabelText.text = GameSettingsService.GetLocalized("NEW GAME", "PERMAINAN BARU");
+            if (continueButtonLabelText != null) continueButtonLabelText.text = GameSettingsService.GetLocalized("CONTINUE", "LANJUTKAN");
+            if (loadGameButtonLabelText != null) loadGameButtonLabelText.text = GameSettingsService.GetLocalized("LOAD GAME", "MUAT DATA");
+            if (optionsButtonLabelText != null) optionsButtonLabelText.text = GameSettingsService.GetLocalized("OPTIONS", "PENGATURAN");
+            if (helpButtonLabelText != null) helpButtonLabelText.text = GameSettingsService.GetLocalized("HELP", "BANTUAN");
+            if (exitButtonLabelText != null) exitButtonLabelText.text = GameSettingsService.GetLocalized("EXIT", "KELUAR");
+            if (pressAnyKeyLabelText != null) pressAnyKeyLabelText.text = GameSettingsService.GetLocalized("PRESS ANY KEY TO CONTINUE", "TEKAN TOMBOL APA SAJA UNTUK LANJUT");
+        }
+
+        private static int FindMostRecentActiveSlotIndex()
+        {
+            SaveSlotData[] slots = ProgressionSaveStorage.LoadAllSlots();
+            int bestIdx = GearProgressionService.HasActiveSlot ? GearProgressionService.ActiveSlotIndex : 0;
+            DateTime bestTime = DateTime.MinValue;
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] == null || !slots[i].hasData) continue;
+                if (DateTime.TryParse(slots[i].lastSavedUtc, out DateTime parsed))
+                {
+                    if (parsed > bestTime)
+                    {
+                        bestTime = parsed;
+                        bestIdx = i;
+                    }
+                }
+                else if (bestTime == DateTime.MinValue)
+                {
+                    bestIdx = i;
+                }
+            }
+
+            return Mathf.Clamp(bestIdx, 0, ProgressionSaveStorage.SlotCount - 1);
+        }
+
+        private void EnterTitleScreenState()
+        {
+            isTransitioningFromTitle = false;
+            titleTransitionElapsed = 0f;
+            titleTransitionProgress = 0f;
+            promptPulseTimer = 0f;
+            currentView = MainMenuViewState.TitleScreen;
+            ApplyTitleTransitionVisuals(0f);
+            if (titleLogoGroup != null)
+            {
+                titleLogoGroup.gameObject.SetActive(true);
+                titleLogoGroup.alpha = 1f;
+            }
+            if (pressAnyKeyGroup != null)
+            {
+                pressAnyKeyGroup.alpha = 1f;
+                pressAnyKeyGroup.gameObject.SetActive(true);
+            }
+            if (mainMenuButtonsGroup != null)
+            {
+                mainMenuButtonsGroup.alpha = 0f;
+                mainMenuButtonsGroup.interactable = false;
+                mainMenuButtonsGroup.blocksRaycasts = false;
+                mainMenuButtonsGroup.gameObject.SetActive(false);
+            }
+            if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);
+            if (saveFilesPanel != null) saveFilesPanel.gameObject.SetActive(false);
+            if (helpPanel != null) helpPanel.gameObject.SetActive(false);
+            if (mapSelectionPanel != null) mapSelectionPanel.gameObject.SetActive(false);
+            if (upgradeShopPanel != null) upgradeShopPanel.gameObject.SetActive(false);
+        }
+
+        private void CompleteTitleTransitionImmediate()
+        {
+            isTransitioningFromTitle = false;
+            titleTransitionElapsed = titleTransitionDuration;
+            titleTransitionProgress = 1f;
+            ApplyTitleTransitionVisuals(1f);
+        }
+
+        private void ApplyTitleTransitionVisuals(float t)
+        {
+            if (blurredBgGroup != null) blurredBgGroup.alpha = t;
+            if (dimOverlayGroup != null) dimOverlayGroup.alpha = t;
+
+            if (titleLogoRect != null)
+            {
+                titleLogoRect.anchoredPosition = Vector2.Lerp(titleLogoCenterPos, titleLogoHeaderPos, t);
+                titleLogoRect.localScale = Vector3.Lerp(titleLogoCenterScale, titleLogoHeaderScale, t);
+            }
+
+            if (pressAnyKeyGroup != null)
+            {
+                float promptAlpha = Mathf.Clamp01(1f - t * 2.5f);
+                pressAnyKeyGroup.alpha = promptAlpha;
+                if (t >= 0.99f) pressAnyKeyGroup.gameObject.SetActive(false);
+            }
+
+            if (mainMenuButtonsGroup != null)
+            {
+                bool showBtns = t > 0.15f && (currentView == MainMenuViewState.MainMenu || isTransitioningFromTitle);
+                if (showBtns && !mainMenuButtonsGroup.gameObject.activeSelf)
+                {
+                    mainMenuButtonsGroup.gameObject.SetActive(true);
+                }
+                float btnAlpha = Mathf.Clamp01((t - 0.25f) / 0.75f);
+                mainMenuButtonsGroup.alpha = showBtns ? btnAlpha : 0f;
+                bool interactive = showBtns && t >= 0.95f;
+                mainMenuButtonsGroup.interactable = interactive;
+                mainMenuButtonsGroup.blocksRaycasts = interactive;
+            }
+        }
+
+        private void ApplyCanvasVisibilityForCurrentView()
+        {
+            if (!HasTitleCanvas) return;
+
+            bool isTitle = currentView == MainMenuViewState.TitleScreen;
+            bool isMain = currentView == MainMenuViewState.MainMenu;
+
+            if (blurredBgGroup != null) blurredBgGroup.alpha = isTitle ? 0f : 1f;
+            if (dimOverlayGroup != null) dimOverlayGroup.alpha = isTitle ? 0f : 1f;
+
+            if (titleLogoGroup != null)
+            {
+                bool showTitleLogo = isTitle || isMain;
+                titleLogoGroup.gameObject.SetActive(showTitleLogo);
+                titleLogoGroup.alpha = showTitleLogo ? 1f : 0f;
+            }
+
+            if (pressAnyKeyGroup != null)
+            {
+                pressAnyKeyGroup.gameObject.SetActive(isTitle);
+            }
+
+            if (mainMenuButtonsGroup != null)
+            {
+                mainMenuButtonsGroup.gameObject.SetActive(isMain);
+                mainMenuButtonsGroup.alpha = isMain ? 1f : 0f;
+                mainMenuButtonsGroup.interactable = isMain;
+                mainMenuButtonsGroup.blocksRaycasts = isMain;
+            }
+
+            if (settingsPanel != null)
+            {
+                bool showSettings = currentView == MainMenuViewState.Settings;
+                settingsPanel.BindOwner(this);
+                settingsPanel.gameObject.SetActive(showSettings);
+                if (showSettings) settingsPanel.RefreshUiFromSettings();
+            }
+
+            if (saveFilesPanel != null)
+            {
+                bool showSaves = currentView == MainMenuViewState.SaveFiles;
+                saveFilesPanel.BindOwner(this);
+                saveFilesPanel.gameObject.SetActive(showSaves);
+                if (showSaves) saveFilesPanel.OpenWithMode(saveFilesMode, highlightedSaveSlotIndex);
+            }
+
+            if (helpPanel != null)
+            {
+                bool showHelp = currentView == MainMenuViewState.Help;
+                helpPanel.BindOwner(this);
+                helpPanel.gameObject.SetActive(showHelp);
+                if (showHelp) helpPanel.RefreshUiFromSettings();
+            }
+
+            if (mapSelectionPanel != null)
+            {
+                bool showMap = currentView == MainMenuViewState.MapSelection;
+                mapSelectionPanel.BindOwner(this);
+                mapSelectionPanel.gameObject.SetActive(showMap);
+                if (showMap) mapSelectionPanel.RefreshMapUi();
+            }
+
+            if (upgradeShopPanel != null)
+            {
+                bool showShop = currentView == MainMenuViewState.MapSelection && IsUpgradeShopOpen;
+                upgradeShopPanel.BindOwner(this);
+                upgradeShopPanel.gameObject.SetActive(showShop);
+                if (showShop) upgradeShopPanel.RefreshShopUi();
+            }
+        }
+
+        private static bool WasAnyContinueInputPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.anyKey.wasPressedThisFrame) return true;
+            Mouse mouse = Mouse.current;
+            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return true;
+            Touchscreen touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.wasPressedThisFrame) return true;
+            return false;
+#else
+            return Input.anyKeyDown || Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
+#endif
         }
 
         public void ShowMainMenu()
         {
             CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
             SetView(MainMenuViewState.MainMenu);
         }
 
         public void ShowMapSelection()
         {
             EnsureActiveSaveSlot();
+            CompleteTitleTransitionImmediate();
             lastMapSelectionFeedback = string.Empty;
             SetView(MainMenuViewState.MapSelection);
         }
 
         public void ShowSettings()
         {
+            returnToMapSelectionAfterSettings = false;
             CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
             SetView(MainMenuViewState.Settings);
+        }
+
+        public void ShowSettingsFromMapSelection()
+        {
+            returnToMapSelectionAfterSettings = true;
+            CloseUpgradeShop();
+            CompleteTitleTransitionImmediate();
+            SetView(MainMenuViewState.Settings);
+        }
+
+        public void CloseSettingsAndReturn()
+        {
+            bool backToMap = returnToMapSelectionAfterSettings;
+            returnToMapSelectionAfterSettings = false;
+            if (backToMap) ShowMapSelection();
+            else ShowMainMenu();
         }
 
         public void SelectSaveSlot(int slotIndex)
@@ -179,6 +579,7 @@ namespace Crystalforge.Gameplay.UI
                 SetView(MainMenuViewState.MapSelection);
             }
             upgradeShop.OpenShop();
+            ApplyCanvasVisibilityForCurrentView();
         }
 
         public void CloseUpgradeShop()
@@ -187,6 +588,7 @@ namespace Crystalforge.Gameplay.UI
             {
                 upgradeShop.CloseShop();
             }
+            ApplyCanvasVisibilityForCurrentView();
         }
 
         public void ToggleUpgradeShop()
@@ -199,6 +601,7 @@ namespace Crystalforge.Gameplay.UI
         {
             float step = stepOverride > 0f ? stepOverride : horizontalScrollStep;
             mapScrollPosition.x = Mathf.Max(0f, mapScrollPosition.x - step);
+            if (mapSelectionPanel != null) mapSelectionPanel.ScrollBy(-0.28f);
         }
 
         public void ScrollRight(float stepOverride = -1f)
@@ -206,12 +609,14 @@ namespace Crystalforge.Gameplay.UI
             float step = stepOverride > 0f ? stepOverride : horizontalScrollStep;
             float maxScroll = Mathf.Max(0f, areaSectionWidth * 2.2f);
             mapScrollPosition.x = Mathf.Min(maxScroll, mapScrollPosition.x + step);
+            if (mapSelectionPanel != null) mapSelectionPanel.ScrollBy(0.28f);
         }
 
         public void ScrollToArea(int actIndex)
         {
             int clamped = Mathf.Clamp(actIndex, 1, 3);
             mapScrollPosition.x = (clamped - 1) * areaSectionWidth;
+            if (mapSelectionPanel != null) mapSelectionPanel.ScrollToAct(clamped);
         }
 
         public List<CampaignLevelNodeState> GetCampaignLevelNodes()
@@ -388,14 +793,41 @@ namespace Crystalforge.Gameplay.UI
 
         private void SetView(MainMenuViewState view)
         {
-            if (currentView == view) return;
+            if (currentView == view)
+            {
+                ApplyCanvasVisibilityForCurrentView();
+                return;
+            }
             currentView = view;
+            ApplyCanvasVisibilityForCurrentView();
             OnViewChanged?.Invoke(currentView);
         }
 
         private void OnGUI()
         {
             if (!showPlaceholderGui) return;
+
+            // When the uGUI Canvas handles the active view, skip OnGUI fallback
+            if (HasTitleCanvas && (currentView == MainMenuViewState.TitleScreen || currentView == MainMenuViewState.MainMenu))
+            {
+                return;
+            }
+            if (settingsPanel != null && currentView == MainMenuViewState.Settings)
+            {
+                return;
+            }
+            if (saveFilesPanel != null && currentView == MainMenuViewState.SaveFiles)
+            {
+                return;
+            }
+            if (helpPanel != null && currentView == MainMenuViewState.Help)
+            {
+                return;
+            }
+            if (mapSelectionPanel != null && currentView == MainMenuViewState.MapSelection && (!IsUpgradeShopOpen || upgradeShopPanel != null))
+            {
+                return;
+            }
 
             string title = uiLabels != null ? uiLabels.gameTitle : "CRYSTALFORGE";
             string subtitle = uiLabels != null ? uiLabels.gameSubtitle : "Placeholder Menu";
@@ -446,6 +878,12 @@ namespace Crystalforge.Gameplay.UI
                         break;
                     case MainMenuViewState.Settings:
                         DrawSettingsView();
+                        break;
+                    case MainMenuViewState.SaveFiles:
+                        DrawSaveFilesView();
+                        break;
+                    case MainMenuViewState.Help:
+                        DrawHelpView();
                         break;
                 }
 
@@ -673,45 +1111,204 @@ namespace Crystalforge.Gameplay.UI
             GUILayout.EndVertical();
         }
 
-        private void DrawSettingsView()
+        private void DrawSaveFilesView()
         {
-            string header = uiLabels != null ? uiLabels.settingsTitle : "SETTINGS";
-            string backLbl = uiLabels != null ? uiLabels.backButtonLabel : "Back";
+            string modeTitle = saveFilesMode == SaveFilesPanelMode.NewGame
+                ? GameSettingsService.GetLocalized("SAVE FILES — NEW GAME", "BERKAS SIMPAN — PERMAINAN BARU")
+                : (saveFilesMode == SaveFilesPanelMode.Continue
+                    ? GameSettingsService.GetLocalized("SAVE FILES — CONTINUE", "BERKAS SIMPAN — LANJUTKAN")
+                    : GameSettingsService.GetLocalized("SAVE FILES — LOAD GAME", "BERKAS SIMPAN — MUAT DATA"));
 
-            GUILayout.Label($"<b>{header}</b>");
+            GUILayout.Label($"<b>{modeTitle}</b>");
             GUILayout.Space(8f);
 
-            GUILayout.Label($"Master Volume: {Mathf.RoundToInt(GameSettingsService.MasterVolume * 100f)}%");
-            GameSettingsService.MasterVolume = GUILayout.HorizontalSlider(GameSettingsService.MasterVolume, 0f, 1f);
+            SaveSlotData[] slots = ProgressionSaveStorage.LoadAllSlots();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                SaveSlotData slot = slots[i];
+                bool isHighlighted = i == highlightedSaveSlotIndex;
+                string badge = isHighlighted ? " [RECENT]" : string.Empty;
 
-            GUILayout.Label($"Music Volume: {Mathf.RoundToInt(GameSettingsService.MusicVolume * 100f)}%");
-            GameSettingsService.MusicVolume = GUILayout.HorizontalSlider(GameSettingsService.MusicVolume, 0f, 1f);
+                GUILayout.BeginHorizontal("box");
+                GUILayout.BeginVertical();
+                GUILayout.Label($"<b>Slot {i + 1}{badge}</b>");
+                if (slot != null && slot.hasData)
+                {
+                    GUILayout.Label($"Stars: ★ {slot.GetTotalStarsEarned()}/27  |  Gear: {slot.AvailableGear} (Spent: {slot.totalGearSpent}/36)");
+                }
+                else
+                {
+                    GUILayout.Label(GameSettingsService.GetLocalized("Empty Save Slot", "Slot Kosong"));
+                }
+                GUILayout.EndVertical();
 
-            GUILayout.Label($"SFX Volume: {Mathf.RoundToInt(GameSettingsService.SfxVolume * 100f)}%");
+                GUILayout.FlexibleSpace();
+                string actionLbl = saveFilesMode == SaveFilesPanelMode.NewGame
+                    ? GameSettingsService.GetLocalized("Start New", "Mulai Baru")
+                    : (saveFilesMode == SaveFilesPanelMode.Continue
+                        ? GameSettingsService.GetLocalized("Continue", "Lanjutkan")
+                        : GameSettingsService.GetLocalized("Load Slot", "Muat Slot"));
+
+                if (GUILayout.Button(actionLbl, GUILayout.Width(135f), GUILayout.Height(36f)))
+                {
+                    if (saveFilesMode == SaveFilesPanelMode.NewGame)
+                    {
+                        GearProgressionService.ResetSlot(i);
+                    }
+                    GearProgressionService.SelectSlot(i);
+                    GearProgressionService.SaveActiveSlot();
+                    ShowMapSelection();
+                }
+
+                if (slot != null && slot.hasData)
+                {
+                    if (GUILayout.Button(GameSettingsService.GetLocalized("Delete", "Hapus"), GUILayout.Width(80f), GUILayout.Height(36f)))
+                    {
+                        GearProgressionService.ResetSlot(i);
+                    }
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(6f);
+            }
+
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(GameSettingsService.GetLocalized("Back", "Kembali"), GUILayout.Height(34f)))
+            {
+                ShowMainMenu();
+            }
+        }
+
+        private void DrawHelpView()
+        {
+            GUILayout.Label($"<b>{GameSettingsService.GetLocalized("HOW TO PLAY — CRYSTALFORGE", "CARA BERMAIN — CRYSTALFORGE")}</b>");
+            GUILayout.Space(8f);
+
+            GUILayout.BeginVertical("box");
+            GUILayout.Label(GameSettingsService.GetLocalized(
+                "<b>Controls:</b>\n" +
+                "• Placement: B (Basic), A (Archer), C (Cannon), K (Barrack) — Left-Click to Place, Right-Click/Esc to Cancel.\n" +
+                "• Waves & Speed: Space / N to start next wave; F or HUD Speed button to cycle 1x -> 1.5x -> 2x.\n" +
+                "• Camera: Mouse Scroll or +/- to Zoom In/Out; Left/Right Arrows or Middle-Mouse Drag to Pan.\n" +
+                "• Pause: Esc / P to pause or open in-game Options.",
+                "<b>Kontrol:</b>\n" +
+                "• Penempatan: B (Basic), A (Archer), C (Cannon), K (Barrack) — Klik Kiri untuk pasang, Klik Kanan/Esc batal.\n" +
+                "• Gelombang & Kecepatan: Spasi / N mulai wave; F atau tombol Speed untuk 1x -> 1.5x -> 2x.\n" +
+                "• Kamera: Scroll Mouse / +/- untuk Zoom; Panah Kiri/Kanan atau Drag Tengah untuk Geser.\n" +
+                "• Jeda: Esc / P untuk jeda atau buka Pengaturan."));
+            GUILayout.Space(6f);
+            GUILayout.Label(GameSettingsService.GetLocalized(
+                "<b>Campaign, Gear & Endless:</b>\n" +
+                "• Earn 1–3 Stars per level (HP >= 10 for 2★, HP >= 20 for 3★) to claim up to 36 permanent Gear.\n" +
+                "• Spend Gear in the Map Selection Upgrade Shop on Max HP Base, Starting Coins, Global Range, Tower Unlocks, and Mastery.\n" +
+                "• Weighted Wave PCG adapts dynamically, and losing a level gently reduces wave weight (3 subtle tiers).\n" +
+                "• Clear Act bosses (and 2★ all 9 maps for Endless 4) to unlock all 4 Endless Modes with map rotation!",
+                "<b>Kampanye, Gear & Endless:</b>\n" +
+                "• Raih 1–3 Bintang per level (HP >= 10 untuk 2★, HP >= 20 untuk 3★) hingga total 36 Gear permanen.\n" +
+                "• Gunakan Gear di Upgrade Shop untuk Max HP Base, Koin Awal, Jangkauan Global, Buka Tower, dan Mastery.\n" +
+                "• Wave PCG berbobot menyesuaikan otomatis; kalah di level menurunkan bobot wave secara halus (3 tingkat).\n" +
+                "• Kalahkan bos tiap Act (dan minimal 2★ di semua 9 map untuk Endless 4) untuk membuka 4 Mode Endless!"));
+            GUILayout.EndVertical();
+
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(GameSettingsService.GetLocalized("Back", "Kembali"), GUILayout.Height(34f)))
+            {
+                ShowMainMenu();
+            }
+        }
+
+        private void DrawSettingsView()
+        {
+            string header = GameSettingsService.GetLocalized(
+                uiLabels != null ? uiLabels.settingsTitle : "OPTIONS",
+                "PENGATURAN");
+            string backLbl = GameSettingsService.GetLocalized(
+                uiLabels != null ? uiLabels.backButtonLabel : "Back",
+                "Kembali");
+
+            GUILayout.Label($"<b>{header}</b>");
+            GUILayout.Space(6f);
+
+            // Sound (SFX) Slider + Mute Toggle
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Sound (SFX)", "Suara (SFX)")}: {(GameSettingsService.IsSfxMuted ? "MUTED" : $"{Mathf.RoundToInt(GameSettingsService.SfxVolume * 100f)}%")}", GUILayout.Width(210f));
             GameSettingsService.SfxVolume = GUILayout.HorizontalSlider(GameSettingsService.SfxVolume, 0f, 1f);
+            if (GUILayout.Button(GameSettingsService.IsSfxMuted ? "Unmute" : "Mute", GUILayout.Width(80f)))
+                GameSettingsService.IsSfxMuted = !GameSettingsService.IsSfxMuted;
+            GUILayout.EndHorizontal();
+
+            // Music (BGM) Slider + Mute Toggle
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Music (BGM)", "Musik (BGM)")}: {(GameSettingsService.IsMusicMuted ? "MUTED" : $"{Mathf.RoundToInt(GameSettingsService.MusicVolume * 100f)}%")}", GUILayout.Width(210f));
+            GameSettingsService.MusicVolume = GUILayout.HorizontalSlider(GameSettingsService.MusicVolume, 0f, 1f);
+            if (GUILayout.Button(GameSettingsService.IsMusicMuted ? "Unmute" : "Mute", GUILayout.Width(80f)))
+                GameSettingsService.IsMusicMuted = !GameSettingsService.IsMusicMuted;
+            GUILayout.EndHorizontal();
+
+            // Master Volume
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Master Volume", "Volume Utama")}: {Mathf.RoundToInt(GameSettingsService.MasterVolume * 100f)}%", GUILayout.Width(210f));
+            GameSettingsService.MasterVolume = GUILayout.HorizontalSlider(GameSettingsService.MasterVolume, 0f, 1f);
+            GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
-            GUILayout.Label($"Preferred Game Speed: {GameSettingsService.PreferredGameSpeed:F1}x");
+
+            // Fullscreen & Visual Effects / Screen Shake
             GUILayout.BeginHorizontal();
+            GameSettingsService.IsFullscreen = GUILayout.Toggle(GameSettingsService.IsFullscreen, GameSettingsService.GetLocalized(" Fullscreen Mode", " Mode Layar Penuh"));
+            GameSettingsService.ScreenShakeEnabled = GUILayout.Toggle(GameSettingsService.ScreenShakeEnabled, GameSettingsService.GetLocalized(" Screen Shake / VFX", " Efek Getar / VFX"));
+            GUILayout.EndHorizontal();
+
+            // Language Selector (English / Bahasa Indonesia)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Language", "Bahasa")}:", GUILayout.Width(130f));
+            if (GUILayout.Button(GameSettingsService.Language == GameLanguage.English ? "[English]" : "English", GUILayout.Height(26f)))
+                GameSettingsService.Language = GameLanguage.English;
+            if (GUILayout.Button(GameSettingsService.Language == GameLanguage.Indonesian ? "[Bahasa Indonesia]" : "Bahasa Indonesia", GUILayout.Height(26f)))
+                GameSettingsService.Language = GameLanguage.Indonesian;
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(4f);
+
+            // Camera Sensitivity
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Camera Sensitivity", "Sensitivitas Kamera")}: {GameSettingsService.CameraSensitivity:F2}x", GUILayout.Width(210f));
+            GameSettingsService.CameraSensitivity = GUILayout.HorizontalSlider(GameSettingsService.CameraSensitivity, 0.5f, 2.0f);
+            GUILayout.EndHorizontal();
+
+            // Frame Rate Cap
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("FPS Cap", "Batas FPS")}:", GUILayout.Width(130f));
+            foreach (int fps in GameSettingsService.FrameRatePresets)
+            {
+                string lbl = fps <= 0 ? "Unlimited" : $"{fps} FPS";
+                bool active = GameSettingsService.TargetFrameRate == fps;
+                if (GUILayout.Button(active ? $"[{lbl}]" : lbl, GUILayout.Height(24f)))
+                    GameSettingsService.TargetFrameRate = fps;
+            }
+            GUILayout.EndHorizontal();
+
+            // Preferred Game Speed & Debug Overlay
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"{GameSettingsService.GetLocalized("Default Speed", "Kecepatan")}: {GameSettingsService.PreferredGameSpeed:F1}x", GUILayout.Width(150f));
             if (GUILayout.Button("1.0x")) GameSettingsService.PreferredGameSpeed = 1.0f;
             if (GUILayout.Button("1.5x")) GameSettingsService.PreferredGameSpeed = 1.5f;
             if (GUILayout.Button("2.0x")) GameSettingsService.PreferredGameSpeed = 2.0f;
             GUILayout.EndHorizontal();
 
-            GameSettingsService.ShowDebugHudOverlay = GUILayout.Toggle(GameSettingsService.ShowDebugHudOverlay, "Show Prototype Status Overlay");
+            GameSettingsService.ShowDebugHudOverlay = GUILayout.Toggle(GameSettingsService.ShowDebugHudOverlay, GameSettingsService.GetLocalized(" Show Prototype Status Overlay", " Tampilkan Overlay Status"));
 
-            GUILayout.Space(10f);
-            if (GUILayout.Button("Reset Settings to Defaults", GUILayout.Height(28f)))
+            GUILayout.Space(8f);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(GameSettingsService.GetLocalized("Reset to Default", "Reset ke Default"), GUILayout.Height(30f)))
             {
                 GameSettingsService.ResetToDefaults();
             }
-
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button(backLbl, GUILayout.Height(32f)))
+            if (GUILayout.Button(backLbl, GUILayout.Height(30f)))
             {
                 GameSettingsService.Save();
                 ShowMainMenu();
             }
+            GUILayout.EndHorizontal();
         }
     }
 }

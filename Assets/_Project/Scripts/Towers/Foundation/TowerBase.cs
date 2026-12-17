@@ -3,6 +3,7 @@ using UnityEngine;
 using Crystalforge.Gameplay.Base;
 using Crystalforge.Gameplay.Economy;
 using Crystalforge.Gameplay.Level;
+using Crystalforge.Gameplay.Map;
 using Crystalforge.Gameplay.Progression;
 
 namespace Crystalforge.Gameplay.Towers
@@ -21,6 +22,7 @@ namespace Crystalforge.Gameplay.Towers
 
         [Header("Runtime Upgrade State (Read-Only)")]
         [SerializeField] private int currentLevel = 1;
+        [SerializeField] private int skillTierPurchased = 0;
         [SerializeField] private bool isCannonBlastUnlocked;
         [SerializeField] private bool isCannonBlastUpgraded;
         [SerializeField] private bool isArcherSkillUnlocked;
@@ -52,6 +54,7 @@ namespace Crystalforge.Gameplay.Towers
             hasOccupiedCell = true;
 
             currentLevel = towerDefinition != null ? towerDefinition.TowerLevel : 1;
+            skillTierPurchased = 0;
             totalCoinsInvested = towerDefinition != null ? towerDefinition.PurchaseCost : 0;
             isCannonBlastUnlocked = false;
             isCannonBlastUpgraded = false;
@@ -443,6 +446,274 @@ namespace Crystalforge.Gameplay.Towers
                     CrystalBeaconConfig upgradedBeacon = definition.GetCumulativeCrystalBeaconConfig(currentLevel);
                     beacon.ApplyUpgradeConfig(upgradedBeacon, currentLevel);
                 }
+            }
+        }
+
+        public int SkillTierPurchased => skillTierPurchased;
+
+        public readonly struct TowerStatUpgradeChoice
+        {
+            public string Title { get; }
+            public string Description { get; }
+            public string IconKey { get; }
+            public int Cost { get; }
+            public int ChoiceKind { get; } // 0=Range/HP, 1=Damage/SpawnCD, 2=AttackSpeed/SoldierDmg
+
+            public TowerStatUpgradeChoice(string title, string description, string iconKey, int cost, int choiceKind)
+            {
+                Title = title;
+                Description = description;
+                IconKey = iconKey;
+                Cost = cost;
+                ChoiceKind = choiceKind;
+            }
+        }
+
+        /// <summary>
+        /// Returns 3 tailored in-level stat upgrade choices for this tower (used by the 3-Choice Upgrade Popup).
+        /// </summary>
+        public TowerStatUpgradeChoice[] GetThreeStatUpgradeChoices()
+        {
+            int tier = Mathf.Max(0, currentLevel - 1);
+            bool isBarrack = definition != null && definition.IsBarrackTower;
+            if (isBarrack)
+            {
+                return new[]
+                {
+                    new TowerStatUpgradeChoice("Fortify Barrack", "+30 Building HP & +10 Soldier HP", "icon_defense_hp", 45 + tier * 15, 0),
+                    new TowerStatUpgradeChoice("Rapid Training", "-18% Soldier Spawn Cooldown", "icon_duration", 50 + tier * 18, 1),
+                    new TowerStatUpgradeChoice("Sharpened Blades", "+2.5 Soldier Melee Damage", "icon_damage", 55 + tier * 20, 2)
+                };
+            }
+
+            TowerCombatController combat = GetComponent<TowerCombatController>();
+            float curDmg = combat != null ? combat.AttackDamage : (definition != null ? definition.AttackDamage : 5f);
+            float dmgBoost = Mathf.Max(2f, Mathf.Round(curDmg * 0.28f));
+
+            return new[]
+            {
+                new TowerStatUpgradeChoice("Extended Range", "+1.2 Attack Range", "icon_range", 45 + tier * 15, 0),
+                new TowerStatUpgradeChoice("Heavy Impact", $"+{dmgBoost:0.#} Attack Damage", "icon_damage", 55 + tier * 20, 1),
+                new TowerStatUpgradeChoice("Swift Volley", "+18% Attack Speed", "icon_attack_speed", 50 + tier * 18, 2)
+            };
+        }
+
+        /// <summary>
+        /// Purchases one of the 3 stat upgrade choices, spends Coins atomically, increments tower level,
+        /// and applies the stat bonus immediately to the live tower.
+        /// </summary>
+        public bool TryPurchaseStatUpgradeChoice(int choiceIndex, CoinWallet wallet = null)
+        {
+            if (PlayerBaseHealth.IsAnyBaseDefeated || LevelCompletionController.IsAnyLevelEnded) return false;
+            var choices = GetThreeStatUpgradeChoices();
+            if (choiceIndex < 0 || choiceIndex >= choices.Length) return false;
+
+            TowerStatUpgradeChoice choice = choices[choiceIndex];
+            CoinWallet targetWallet = wallet != null ? wallet : CoinWallet.Instance;
+            if (targetWallet == null || !targetWallet.TrySpendCoins(choice.Cost, $"Upgrade {name}: {choice.Title}"))
+            {
+                return false;
+            }
+
+            totalCoinsInvested += choice.Cost;
+            currentLevel++;
+
+            bool isBarrack = definition != null && definition.IsBarrackTower;
+            if (isBarrack)
+            {
+                BarrackTower barrack = GetComponent<BarrackTower>();
+                if (barrack != null && definition != null)
+                {
+                    BarrackConfig cfg = definition.GetCumulativeBarrackConfig(currentLevel);
+                    if (choice.ChoiceKind == 0)
+                    {
+                        cfg.barrackMaxHp += 30f;
+                        cfg.soldierMaxHp += 10f;
+                    }
+                    else if (choice.ChoiceKind == 1)
+                    {
+                        cfg.soldierRegenInterval = Mathf.Max(2f, cfg.soldierRegenInterval * 0.82f);
+                    }
+                    else
+                    {
+                        cfg.soldierMeleeDamage += 2.5f;
+                    }
+                    barrack.ApplyUpgradeConfig(cfg, currentLevel);
+                }
+            }
+            else
+            {
+                TowerCombatController combat = GetComponent<TowerCombatController>();
+                if (combat != null)
+                {
+                    if (choice.ChoiceKind == 0)
+                    {
+                        combat.ApplyStatUpgradeDelta(1.2f, 0f, 1f);
+                    }
+                    else if (choice.ChoiceKind == 1)
+                    {
+                        float dmgBoost = Mathf.Max(2f, Mathf.Round(combat.AttackDamage * 0.28f));
+                        combat.ApplyStatUpgradeDelta(0f, dmgBoost, 1f);
+                    }
+                    else
+                    {
+                        combat.ApplyStatUpgradeDelta(0f, 0f, 0.84f);
+                    }
+                }
+            }
+
+            OnTowerUpgraded?.Invoke(this, currentLevel);
+            return true;
+        }
+
+        /// <summary>
+        /// Evaluates Unlock Skill -> Upgrade Skill gating using BOTH in-level tower level AND Gear permanent mastery.
+        /// </summary>
+        public void GetSkillGateState(
+            out string buttonTitle,
+            out string lockReason,
+            out int cost,
+            out bool canPurchase,
+            out bool isSkillUnlocked,
+            out bool isSkillMaxed)
+        {
+            isSkillUnlocked = skillTierPurchased >= 1;
+            isSkillMaxed = skillTierPurchased >= 2;
+            lockReason = string.Empty;
+
+            if (isSkillMaxed)
+            {
+                buttonTitle = "SKILL MAXED";
+                cost = 0;
+                canPurchase = false;
+                return;
+            }
+
+            int nextSkillTier = skillTierPurchased + 1; // 1 = Unlock Skill, 2 = Upgrade Skill
+            int requiredLevel = nextSkillTier == 1 ? 2 : 3;
+            buttonTitle = nextSkillTier == 1 ? "UNLOCK SKILL" : "UPGRADE SKILL";
+            cost = nextSkillTier == 1 ? 80 : 120;
+
+            if (currentLevel < requiredLevel)
+            {
+                lockReason = $"LOCKED (Requires Tower Lv.{requiredLevel})";
+                canPurchase = false;
+                return;
+            }
+
+            int activeGearTier = definition != null ? GearProgressionService.GetTowerMasteryTier(definition.TowerId) : nextSkillTier;
+            if (activeGearTier < nextSkillTier)
+            {
+                lockReason = $"LOCKED (Requires Gear Mastery Tier {nextSkillTier})";
+                canPurchase = false;
+                return;
+            }
+
+            canPurchase = true;
+        }
+
+        /// <summary>
+        /// Purchases Unlock Skill (Tier 1) or Upgrade Skill (Tier 2) when both Level and Gear Mastery gates are satisfied.
+        /// </summary>
+        public bool TryPurchaseTowerSkill(CoinWallet wallet = null)
+        {
+            if (PlayerBaseHealth.IsAnyBaseDefeated || LevelCompletionController.IsAnyLevelEnded) return false;
+            GetSkillGateState(out string title, out _, out int cost, out bool canPurchase, out _, out _);
+            if (!canPurchase) return false;
+
+            CoinWallet targetWallet = wallet != null ? wallet : CoinWallet.Instance;
+            if (targetWallet == null || !targetWallet.TrySpendCoins(cost, $"{title} on {name}"))
+            {
+                return false;
+            }
+
+            totalCoinsInvested += cost;
+            skillTierPurchased++;
+
+            // Activate tower skill combat effects cleanly
+            TowerCombatController combat = GetComponent<TowerCombatController>();
+            if (combat != null && definition != null)
+            {
+                if (definition.CannonBlastConfig.enabledOnTower)
+                {
+                    isCannonBlastUnlocked = true;
+                    isCannonBlastUpgraded = skillTierPurchased >= 2;
+                    float mult = isCannonBlastUpgraded
+                        ? definition.CannonBlastConfig.upgradedAoEDamageMultiplier
+                        : definition.CannonBlastConfig.initialAoEDamageMultiplier;
+                    combat.ConfigureCannonBlast(Mathf.Max(2.2f, definition.CannonBlastConfig.blastRadius), Mathf.Max(0.55f, mult));
+                }
+                else if (definition.ArcherEnhancementConfig.enabledOnTower)
+                {
+                    isArcherSkillUnlocked = true;
+                    isArcherSkillUpgraded = skillTierPurchased >= 2;
+                    var a = definition.ArcherEnhancementConfig;
+                    int extra = isArcherSkillUpgraded ? Mathf.Max(2, a.upgradedExtraTargets) : Mathf.Max(1, a.baseExtraTargets);
+                    float secMult = isArcherSkillUpgraded ? Mathf.Max(0.75f, a.upgradedSecondaryDamageMultiplier) : Mathf.Max(0.55f, a.baseSecondaryDamageMultiplier);
+                    float bonusDmg = isArcherSkillUpgraded ? Mathf.Max(4f, a.upgradedBonusDamage) : Mathf.Max(2f, a.baseBonusDamage);
+                    ArcherSkillMode mode = a.skillMode != ArcherSkillMode.None ? a.skillMode : ArcherSkillMode.PiercingArrow;
+                    combat.ConfigureArcherSkill(mode, extra, secMult, Mathf.Max(3.5f, a.secondarySearchRadius), bonusDmg);
+                }
+                else
+                {
+                    // General skill power boost for other towers
+                    combat.ApplyStatUpgradeDelta(0.6f, Mathf.Max(3f, combat.AttackDamage * 0.30f), 0.90f);
+                }
+            }
+
+            OnTowerSkillUpgraded?.Invoke(this, title);
+            return true;
+        }
+
+        /// <summary>
+        /// Sells this placed tower, refunds a fraction of totalCoinsInvested, frees its grid cell,
+        /// restores any 3D Stone Pedestal at this coordinate, and destroys the tower GameObject.
+        /// </summary>
+        public bool TrySellTower(
+            float refundRatio = 0.7f,
+            CoinWallet wallet = null,
+            TowerPlacementController placementController = null,
+            ArenaGrid arenaGrid = null)
+        {
+            if (PlayerBaseHealth.IsAnyBaseDefeated || LevelCompletionController.IsAnyLevelEnded)
+            {
+                return false;
+            }
+
+            int refund = Mathf.Max(0, Mathf.RoundToInt(totalCoinsInvested * Mathf.Clamp01(refundRatio)));
+            CoinWallet targetWallet = wallet != null ? wallet : CoinWallet.Instance;
+            if (targetWallet != null && refund > 0)
+            {
+                string label = definition != null ? definition.DisplayName : name;
+                targetWallet.AddCoins(refund, default(CoinSource), $"Sold {label}");
+            }
+
+            ArenaGrid grid = arenaGrid != null ? arenaGrid : FindAnyObjectByType<ArenaGrid>();
+            if (grid != null && hasOccupiedCell)
+            {
+                grid.SetCellOccupied(occupiedCoordinate, false);
+            }
+
+            TowerPlacementController placer = placementController != null ? placementController : FindAnyObjectByType<TowerPlacementController>();
+            if (placer != null)
+            {
+                placer.UnregisterDestroyedTower(this);
+            }
+
+            if (hasOccupiedCell)
+            {
+                TowerPedestalSlot.NotifyTowerRemoved(occupiedCoordinate);
+            }
+
+            Destroy(gameObject);
+            return true;
+        }
+
+        private void OnDestroy()
+        {
+            if (hasOccupiedCell)
+            {
+                TowerPedestalSlot.NotifyTowerRemoved(occupiedCoordinate);
             }
         }
     }

@@ -1,0 +1,184 @@
+{
+  "map_select": {
+    "width": 3061,
+    "height": 1312
+  },
+  "map_ui": {
+    "width": 2720,
+    "height": 1530,
+    "element_count": 19,
+    "elements": [
+      {
+        "name": "node_locked",
+        "xMin": 406,
+        "yMin": 184,
+        "xMax": 705,
+        "yMax": 484,
+        "width": 300,
+        "height": 301
+      },
+      {
+        "name": "node_unlocked",
+        "xMin": 804,
+        "yMin": 184,
+        "xMax": 1104,
+        "yMax": 491,
+        "width": 301,
+        "height": 308
+      },
+      {
+        "name": "node_completed_laurel",
+        "xMin": 1191,
+        "yMin": 110,
+        "xMax": 1519,
+        "yMax": 491,
+        "width": 329,
+        "height": 382
+      },
+      {
+        "name": "node_boss_dragon",
+        "xMin": 1576,
+        "yMin": 126,
+        "xMax": 1944,
+        "yMax": 499,
+        "width": 369,
+        "height": 374
+      },
+      {
+        "name": "node_endless_portal",
+        "xMin": 2005,
+        "yMin": 175,
+        "xMax": 2320,
+        "yMax": 491,
+        "width": 316,
+        "height": 317
+      },
+      {
+        "name": "star_empty",
+        "xMin": 622,
+        "yMin": 573,
+        "xMax": 822,
+        "yMax": 767,
+        "width": 201,
+        "height": 195
+      },
+      {
+        "name": "star_filled",
+        "xMin": 927,
+        "yMin": 567,
+        "xMax": 1134,
+        "yMax": 777,
+        "width": 208,
+        "height": 211
+      },
+      {
+        "name": "stars_3_bar",
+        "xMin": 1249,
+        "yMin": 565,
+        "xMax": 1632,
+        "yMax": 767,
+        "width": 384,
+        "height": 203
+      },
+      {
+        "name": "star_counter_badge",
+        "xMin": 1749,
+        "yMin": 596,
+        "xMax": 2097,
+        "yMax": 752,
+        "width": 349,
+        "height": 157
+      },
+      {
+        "name": "btn_upgrade_shop",
+        "xMin": 442,
+        "yMin": 837,
+        "xMax": 964,
+        "yMax": 1134,
+        "width": 523,
+        "height": 298
+      },
+      {
+        "name": "btn_upgrade_arrow",
+        "xMin": 1061,
+        "yMin": 887,
+        "xMax": 1325,
+        "yMax": 1084,
+        "width": 265,
+        "height": 198
+      },
+      {
+        "name": "icon_gear_gold",
+        "xMin": 1427,
+        "yMin": 868,
+        "xMax": 1660,
+        "yMax": 1107,
+        "width": 234,
+        "height": 240
+      },
+      {
+        "name": "icon_gear_medallion",
+        "xMin": 1749,
+        "yMin": 870,
+        "xMax": 1979,
+        "yMax": 1101,
+        "width": 231,
+        "height": 232
+      },
+      {
+        "name": "icon_crest_check",
+        "xMin": 2064,
+        "yMin": 902,
+        "xMax": 2277,
+        "yMax": 1093,
+        "width": 214,
+        "height": 192
+      },
+      {
+        "name": "card_info_dark",
+        "xMin": 595,
+        "yMin": 1196,
+        "xMax": 1039,
+        "yMax": 1435,
+        "width": 445,
+        "height": 240
+      },
+      {
+        "name": "btn_arrow_prev",
+        "xMin": 1147,
+        "yMin": 1232,
+        "xMax": 1313,
+        "yMax": 1398,
+        "width": 167,
+        "height": 167
+      },
+      {
+        "name": "btn_arrow_next",
+        "xMin": 1368,
+        "yMin": 1232,
+        "xMax": 1535,
+        "yMax": 1398,
+        "width": 168,
+        "height": 167
+      },
+      {
+        "name": "icon_combat_swords",
+        "xMin": 1641,
+        "yMin": 1219,
+        "xMax": 1833,
+        "yMax": 1411,
+        "width": 193,
+        "height": 193
+      },
+      {
+        "name": "icon_portal_gate",
+        "xMin": 1940,
+        "yMin": 1232,
+        "xMax": 2123,
+        "yMax": 1399,
+        "width": 184,
+        "height": 168
+      }
+    ]
+  }
+}

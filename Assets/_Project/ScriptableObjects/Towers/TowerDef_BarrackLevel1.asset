@@ -29,7 +29,7 @@ MonoBehaviour:
   isBarrackTower: 1
   barrackSettings:
     barrackMaxHp: 60
-    guardRadius: 4
+    guardRadius: 6.5
     maxActiveSoldiers: 3
     initialSoldierCount: 1
     soldierRegenInterval: 8
@@ -37,8 +37,147 @@ MonoBehaviour:
     soldierMaxHp: 20
     soldierMeleeDamage: 3
     soldierAttackInterval: 1.2
-    soldierMeleeRange: 1
+    soldierMeleeRange: 1.6
     soldierMoveSpeed: 3.5
+  isSandguardBastionTower: 0
+  sandguardSettings:
+    isProvisionalPrototype: 1
+    buildingMaxHp: 120
+    blockRadius: 0.75
+    sandBarrierCooldown: 4.5
+    sandBarrierDuration: 3
+    sandBarrierRadius: 2.2
+    sandBarrierDamage: 6
+    sandBarrierSlowFraction: 0.2
+    sandBarrierSlowDuration: 2
+    shiftingDunesUnlockLevel: 2
+    shiftingDunesPlusUnlockLevel: 4
+    shiftingDunesBaseRadius: 2.8
+    shiftingDunesPlusRadius: 3.8
+    shiftingDunesBaseDuration: 4.5
+    shiftingDunesPlusDuration: 6.5
+    shiftingDunesBaseSlowFraction: 0.3
+    shiftingDunesPlusSlowFraction: 0.45
+    maxSlowCapFraction: 0.5
+    buriedFortressUnlockLevel: 3
+    reinforcedFortressUnlockLevel: 5
+    protectionRadius: 4.5
+    protectionCooldown: 6
+    protectionDuration: 3.5
+    buriedFortressDamageReduction: 0.3
+    reinforcedFortressDamageReduction: 0.5
+  isCrystalDrillTower: 0
+  crystalDrillSettings:
+    isProvisionalPrototype: 1
+    buildingMaxHp: 100
+    blockRadius: 0.7
+    drillRange: 1.9
+    drillDamagePerHit: 3.5
+    drillAttackInterval: 0.25
+    drillSpinSpeedDegPerSec: 420
+    groundBreakerUnlockLevel: 2
+    groundBreakerPlusUnlockLevel: 4
+    groundBreakerHitsRequired: 5
+    groundBreakerWaveLength: 6
+    groundBreakerBaseWaveWidth: 1.4
+    groundBreakerPlusWaveWidth: 2.4
+    groundBreakerBaseDamage: 14
+    groundBreakerPlusDamage: 24
+    overdriveUnlockLevel: 3
+    overdrivePlusUnlockLevel: 5
+    overdriveHitsRequired: 8
+    overdriveAttackSpeedMultiplier: 1.75
+    overdriveBaseDuration: 3.5
+    overdrivePlusDuration: 6
+  isSandbinderTower: 0
+  sandbinderSettings:
+    isProvisionalPrototype: 1
+    sandBoltSlowFraction: 0.2
+    sandBoltSlowDuration: 1.2
+    maxSlowCapFraction: 0.5
+    quicksandUnlockLevel: 2
+    quicksandPlusUnlockLevel: 4
+    quicksandCooldown: 7.5
+    quicksandBaseRadius: 2.4
+    quicksandPlusRadius: 3.4
+    quicksandBaseDuration: 4
+    quicksandPlusDuration: 6.5
+    quicksandSlowFraction: 0.35
+    quicksandSlowDuration: 1.2
+    quicksandDamagePerTick: 3
+    quicksandTickInterval: 0.8
+    sandburstUnlockLevel: 3
+    sandburstPlusUnlockLevel: 5
+    sandburstCooldown: 4
+    sandburstBaseMainDamage: 24
+    sandburstPlusMainDamage: 40
+    sandburstBaseAoEDamage: 10
+    sandburstPlusAoEDamage: 16
+    sandburstBaseAoERadius: 2
+    sandburstPlusAoERadius: 3.2
+  isStormcallerTower: 0
+  stormcallerSettings:
+    isProvisionalPrototype: 1
+    attackRange: 6
+    attackInterval: 1.25
+    primaryLightningDamage: 12
+    chainTargetsCount: 1
+    chainSearchRadius: 3.5
+    chainDamageMultiplier: 0.65
+    stormMarkUnlockLevel: 2
+    stormMarkPlusUnlockLevel: 4
+    stormMarkBaseDamage: 10
+    stormMarkPlusDamage: 18
+    stormMarkBaseAoERadius: 2
+    stormMarkPlusAoERadius: 3.2
+    overloadUnlockLevel: 3
+    overloadPlusUnlockLevel: 5
+    overloadBaseAttacksRequired: 5
+    overloadPlusAttacksRequired: 3
+    overloadBurstDamage: 26
+    overloadBurstRadius: 3.5
+  isSoulSiphonTower: 0
+  soulSiphonSettings:
+    isProvisionalPrototype: 1
+    soulCollectRadius: 6.5
+    maxSoulEnergy: 100
+    energyPerEnemyDeath: 20
+    baseShotEnergyCost: 15
+    efficientShotEnergyCost: 10
+    soulBonusShotDamage: 8
+    soulReserveUnlockLevel: 2
+    soulEfficiencyPlusUnlockLevel: 4
+    collectionEfficiencyMultiplier: 1.25
+    buffShareRadius: 5
+    buffShareCooldown: 4
+    baseBuffShareEnergyCost: 20
+    efficientBuffShareEnergyCost: 12
+    sharedDamageBuffMultiplier: 1.25
+    sharedDamageBuffDuration: 4
+    soulReleaseUnlockLevel: 3
+    soulReleasePlusUnlockLevel: 5
+    soulReleaseBaseDamage: 30
+    soulReleasePlusDamage: 50
+    soulReleaseBaseRadius: 3.5
+    soulReleasePlusRadius: 5
+  isCrystalBeaconTower: 0
+  crystalBeaconSettings:
+    isProvisionalPrototype: 1
+    auraRadius: 5
+    rangeBonusUnits: 1.2
+    auraRefreshInterval: 0.25
+    auraBuffDuration: 0.6
+    harmonicFieldUnlockLevel: 2
+    harmonicFieldPlusUnlockLevel: 4
+    harmonicBaseSpeedMultiplier: 1.2
+    harmonicPlusSpeedMultiplier: 1.35
+    prismaticSurgeUnlockLevel: 3
+    prismaticSurgePlusUnlockLevel: 5
+    prismaticDamageMultiplier: 1.3
+    prismaticBaseDuration: 3.5
+    prismaticPlusDuration: 5.5
+    prismaticBaseCooldown: 9
+    prismaticPlusCooldown: 6
   upgradeTiers:
   - targetLevel: 2
     tierLabel: Lv2 - Reinforced Garrison (TBD)
@@ -56,6 +195,44 @@ MonoBehaviour:
     soldierAttackIntervalDelta: -0.1
     unlocksCannonBlast: 0
     unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 0
+    crystalDrillDamageBonus: 0
+    crystalDrillIntervalDelta: 0
+    crystalDrillRangeBonus: 0
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 3
     tierLabel: Lv3 - Veteran Guard (TBD)
     isProvisionalPrototype: 1
@@ -72,6 +249,44 @@ MonoBehaviour:
     soldierAttackIntervalDelta: -0.1
     unlocksCannonBlast: 0
     unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 0
+    crystalDrillDamageBonus: 0
+    crystalDrillIntervalDelta: 0
+    crystalDrillRangeBonus: 0
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 4
     tierLabel: Lv4 - Bastion Keep (TBD)
     isProvisionalPrototype: 1
@@ -88,6 +303,44 @@ MonoBehaviour:
     soldierAttackIntervalDelta: -0.05
     unlocksCannonBlast: 0
     unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 0
+    crystalDrillDamageBonus: 0
+    crystalDrillIntervalDelta: 0
+    crystalDrillRangeBonus: 0
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 5
     tierLabel: Lv5 - Vanguard Citadel (TBD)
     isProvisionalPrototype: 1
@@ -104,7 +357,46 @@ MonoBehaviour:
     soldierAttackIntervalDelta: -0.05
     unlocksCannonBlast: 0
     unlocksArcherEnhancement: 0
+    sandguardMaxHpBonus: 0
+    sandguardProtectionRadiusBonus: 0
+    sandguardProtectionStrengthBonus: 0
+    unlocksShiftingDunes: 0
+    unlocksShiftingDunesPlus: 0
+    unlocksBuriedFortress: 0
+    unlocksReinforcedFortress: 0
+    crystalDrillMaxHpBonus: 0
+    crystalDrillDamageBonus: 0
+    crystalDrillIntervalDelta: 0
+    crystalDrillRangeBonus: 0
+    unlocksGroundBreaker: 0
+    unlocksGroundBreakerPlus: 0
+    unlocksOverdrive: 0
+    unlocksOverdrivePlus: 0
+    sandbinderQuicksandDurationBonus: 0
+    unlocksQuicksand: 0
+    unlocksQuicksandPlus: 0
+    unlocksSandburst: 0
+    unlocksSandburstPlus: 0
+    stormcallerDamageBonus: 0
+    stormcallerRangeBonus: 0
+    stormcallerChainCountBonus: 0
+    unlocksStormMark: 0
+    unlocksStormMarkPlus: 0
+    unlocksOverload: 0
+    unlocksOverloadPlus: 0
+    soulSiphonCollectionBonus: 0
+    unlocksSoulReserve: 0
+    unlocksSoulEfficiencyPlus: 0
+    unlocksSoulRelease: 0
+    unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   cannonBlastConfig:
+    isProvisionalPrototype: 1
     enabledOnTower: 0
     unlockLevel: 3
     blastRadius: 2.2
@@ -112,15 +404,16 @@ MonoBehaviour:
     skillUpgradeCost: 80
     upgradedAoEDamageMultiplier: 1
   archerEnhancementConfig:
+    isProvisionalPrototype: 1
     enabledOnTower: 0
     unlockLevel: 3
     skillMode: 1
     skillUpgradeCost: 60
+    baseBonusDamage: 2
+    upgradedBonusDamage: 4
     baseExtraTargets: 1
     upgradedExtraTargets: 2
     baseSecondaryDamageMultiplier: 0.5
     upgradedSecondaryDamageMultiplier: 0.75
     secondarySearchRadius: 2.5
-    baseBonusDamage: 2
-    upgradedBonusDamage: 4
   notes: "PROVISIONAL PROTOTYPE \u2014 NOT FINAL BALANCE. Barrack Tower Level 1 (Cost=100, HP=60, GuardRadius=4, InitialSoldiers=1, MaxSoldiers=3, SoldierHP=20, MeleeDmg=3, Interval=1.2s, Range=1, Speed=3.5, Regen=8s). Path placement with 1-block Spawn/Base exclusion. Upgrades/skills intentionally unimplemented."

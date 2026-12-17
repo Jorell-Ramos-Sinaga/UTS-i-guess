@@ -1,0 +1,243 @@
+{
+  "gameplay_ui": {
+    "width": 2720,
+    "height": 1530,
+    "element_count": 26,
+    "elements": [
+      {
+        "name": "heart_full",
+        "xMin": 96,
+        "yMin": 80,
+        "xMax": 410,
+        "yMax": 362,
+        "width": 315,
+        "height": 283
+      },
+      {
+        "name": "heart_half",
+        "xMin": 566,
+        "yMin": 102,
+        "xMax": 840,
+        "yMax": 344,
+        "width": 275,
+        "height": 243
+      },
+      {
+        "name": "heart_cracked",
+        "xMin": 1010,
+        "yMin": 101,
+        "xMax": 1288,
+        "yMax": 345,
+        "width": 279,
+        "height": 245
+      },
+      {
+        "name": "coin_single",
+        "xMin": 1457,
+        "yMin": 97,
+        "xMax": 1698,
+        "yMax": 341,
+        "width": 242,
+        "height": 245
+      },
+      {
+        "name": "coin_stack",
+        "xMin": 1862,
+        "yMin": 86,
+        "xMax": 2172,
+        "yMax": 360,
+        "width": 311,
+        "height": 275
+      },
+      {
+        "name": "coin_pouch",
+        "xMin": 2321,
+        "yMin": 84,
+        "xMax": 2614,
+        "yMax": 364,
+        "width": 294,
+        "height": 281
+      },
+      {
+        "name": "wave_horn",
+        "xMin": 98,
+        "yMin": 466,
+        "xMax": 378,
+        "yMax": 707,
+        "width": 281,
+        "height": 242
+      },
+      {
+        "name": "wave_boss_skull",
+        "xMin": 464,
+        "yMin": 439,
+        "xMax": 757,
+        "yMax": 733,
+        "width": 294,
+        "height": 295
+      },
+      {
+        "name": "wave_banner_swords",
+        "xMin": 845,
+        "yMin": 439,
+        "xMax": 1124,
+        "yMax": 725,
+        "width": 280,
+        "height": 287
+      },
+      {
+        "name": "speed_1x",
+        "xMin": 1213,
+        "yMin": 438,
+        "xMax": 1507,
+        "yMax": 731,
+        "width": 295,
+        "height": 294
+      },
+      {
+        "name": "speed_2x_a",
+        "xMin": 1587,
+        "yMin": 438,
+        "xMax": 1881,
+        "yMax": 731,
+        "width": 295,
+        "height": 294
+      },
+      {
+        "name": "speed_2x_b",
+        "xMin": 1961,
+        "yMin": 438,
+        "xMax": 2256,
+        "yMax": 732,
+        "width": 296,
+        "height": 295
+      },
+      {
+        "name": "speed_3x",
+        "xMin": 2315,
+        "yMin": 438,
+        "xMax": 2617,
+        "yMax": 731,
+        "width": 303,
+        "height": 294
+      },
+      {
+        "name": "tower_build",
+        "xMin": 268,
+        "yMin": 792,
+        "xMax": 550,
+        "yMax": 1094,
+        "width": 283,
+        "height": 303
+      },
+      {
+        "name": "tower_upgrade",
+        "xMin": 652,
+        "yMin": 811,
+        "xMax": 926,
+        "yMax": 1091,
+        "width": 275,
+        "height": 281
+      },
+      {
+        "name": "tower_sell",
+        "xMin": 1043,
+        "yMin": 828,
+        "xMax": 1299,
+        "yMax": 1084,
+        "width": 257,
+        "height": 257
+      },
+      {
+        "name": "tower_range",
+        "xMin": 1400,
+        "yMin": 801,
+        "xMax": 1699,
+        "yMax": 1104,
+        "width": 300,
+        "height": 304
+      },
+      {
+        "name": "tower_attack",
+        "xMin": 1805,
+        "yMin": 819,
+        "xMax": 2062,
+        "yMax": 1085,
+        "width": 258,
+        "height": 267
+      },
+      {
+        "name": "action_restart",
+        "xMin": 2172,
+        "yMin": 814,
+        "xMax": 2450,
+        "yMax": 1091,
+        "width": 279,
+        "height": 278
+      },
+      {
+        "name": "btn_play_round",
+        "xMin": 101,
+        "yMin": 1181,
+        "xMax": 372,
+        "yMax": 1453,
+        "width": 272,
+        "height": 273
+      },
+      {
+        "name": "btn_pause_round",
+        "xMin": 475,
+        "yMin": 1181,
+        "xMax": 746,
+        "yMax": 1453,
+        "width": 272,
+        "height": 273
+      },
+      {
+        "name": "icon_sound_on",
+        "xMin": 850,
+        "yMin": 1206,
+        "xMax": 1124,
+        "yMax": 1429,
+        "width": 275,
+        "height": 224
+      },
+      {
+        "name": "icon_sound_muted",
+        "xMin": 1256,
+        "yMin": 1206,
+        "xMax": 1468,
+        "yMax": 1429,
+        "width": 213,
+        "height": 224
+      },
+      {
+        "name": "icon_settings_gear",
+        "xMin": 1599,
+        "yMin": 1182,
+        "xMax": 1869,
+        "yMax": 1453,
+        "width": 271,
+        "height": 272
+      },
+      {
+        "name": "icon_help_qmark",
+        "xMin": 1963,
+        "yMin": 1171,
+        "xMax": 2255,
+        "yMax": 1464,
+        "width": 293,
+        "height": 294
+      },
+      {
+        "name": "icon_portal_exit",
+        "xMin": 2361,
+        "yMin": 1175,
+        "xMax": 2606,
+        "yMax": 1451,
+        "width": 246,
+        "height": 277
+      }
+    ]
+  }
+}

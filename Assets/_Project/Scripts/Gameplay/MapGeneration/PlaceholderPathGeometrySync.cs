@@ -53,6 +53,10 @@ namespace Crystalforge.Gameplay.Map
         [Header("Placeholder Road Geometry Settings")]
         [Tooltip("When true, road width automatically matches ArenaGrid.CellSize (falls back to fallbackRoadWidth if ArenaGrid is unassigned).")]
         [SerializeField] private bool matchGridCellSize = true;
+        [Min(0.5f)]
+        [SerializeField] private float roadWidthMultiplier = 1f;
+        [SerializeField] private bool generateFootpathBorder = false;
+        [SerializeField] private Material footpathBorderMaterial;
         [Min(0.2f)]
         [SerializeField] private float fallbackRoadWidth = 2f;
         [SerializeField] private float roadSurfaceY = 0.03f;
@@ -344,13 +348,14 @@ namespace Crystalforge.Gameplay.Map
             return count;
         }
 
+        public float RoadWidthMultiplier => Mathf.Max(0.5f, roadWidthMultiplier);
+
         private float GetEffectiveRoadWidth()
         {
-            if (matchGridCellSize && arenaGrid != null && arenaGrid.CellSize > 0.05f)
-            {
-                return arenaGrid.CellSize;
-            }
-            return Mathf.Max(0.2f, fallbackRoadWidth);
+            float baseWidth = (matchGridCellSize && arenaGrid != null && arenaGrid.CellSize > 0.05f)
+                ? arenaGrid.CellSize
+                : Mathf.Max(0.2f, fallbackRoadWidth);
+            return baseWidth * Mathf.Max(0.5f, roadWidthMultiplier);
         }
 
         private void CollectUniqueSegments(List<ArenaPathSegment> output)
@@ -363,7 +368,8 @@ namespace Crystalforge.Gameplay.Map
             {
                 mapPathTopology.SpawnARoute,
                 mapPathTopology.SpawnBRoute,
-                mapPathTopology.SpawnCRoute
+                mapPathTopology.SpawnCRoute,
+                mapPathTopology.SpawnDRoute
             };
 
             for (int r = 0; r < routes.Length; r++)
@@ -547,6 +553,23 @@ namespace Crystalforge.Gameplay.Map
             {
                 ApplyMaterialToNonTextRenderers(piece.transform, pathMaterial);
             }
+
+            if (generateFootpathBorder && footpathBorderMaterial != null)
+            {
+                GameObject border = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                border.name = $"{piece.name}_FootpathBorder";
+                border.transform.SetParent(parent, false);
+                border.transform.position = new Vector3(worldCenter.x, worldCenter.y - 0.016f, worldCenter.z);
+                border.transform.localScale = new Vector3(scale.x + 0.44f, Mathf.Max(0.02f, scale.y * 0.85f), scale.z + 0.44f);
+                Collider bCol = border.GetComponent<Collider>();
+                if (bCol != null)
+                {
+                    if (Application.isPlaying) Destroy(bCol);
+                    else DestroyImmediate(bCol);
+                }
+                Renderer bRend = border.GetComponent<Renderer>();
+                if (bRend != null) bRend.sharedMaterial = footpathBorderMaterial;
+            }
         }
 
         private static GameObject InstantiateVisualSlotPrefab(GameObject prefab, Transform parent, string instanceName)
@@ -592,6 +615,8 @@ namespace Crystalforge.Gameplay.Map
             {
                 int hash = 17;
                 hash = hash * 31 + Mathf.RoundToInt(GetEffectiveRoadWidth() * 1000f);
+                hash = hash * 31 + (generateFootpathBorder ? 1 : 0);
+                hash = hash * 31 + DeterministicStringHash(footpathBorderMaterial != null ? footpathBorderMaterial.name : string.Empty);
                 hash = hash * 31 + Mathf.RoundToInt(roadSurfaceY * 1000f);
                 hash = hash * 31 + Mathf.RoundToInt(roadThickness * 1000f);
                 hash = hash * 31 + DeterministicStringHash(pathMaterial != null ? pathMaterial.name : string.Empty);

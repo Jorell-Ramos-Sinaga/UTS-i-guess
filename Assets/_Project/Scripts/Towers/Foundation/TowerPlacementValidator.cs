@@ -149,7 +149,8 @@ namespace Crystalforge.Gameplay.Towers
                     return new PlacementValidationResult(false, PlacementRejectionReason.NotPathCell, cell, coord, cell.WorldPosition);
                 }
 
-                if (IsWithinEndpointBuffer(grid, mapPathTopology, fallbackArenaPath, coord, definition.EndpointBufferCells))
+                int effectiveBuffer = Mathf.Max(1, definition.EndpointBufferCells);
+                if (IsWithinEndpointBuffer(grid, mapPathTopology, fallbackArenaPath, coord, effectiveBuffer))
                 {
                     return new PlacementValidationResult(false, PlacementRejectionReason.TooCloseToEndpoint, cell, coord, cell.WorldPosition);
                 }

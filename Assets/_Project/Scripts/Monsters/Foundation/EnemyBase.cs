@@ -142,6 +142,15 @@ namespace Crystalforge.Gameplay.Enemies
             CacheComponents();
         }
 
+        /// <summary>
+        /// Refreshes the cached base scale after prefab instantiation or runtime scale adjustments
+        /// so hit-flash reactions always preserve and return to the exact intended scale.
+        /// </summary>
+        public void RefreshBaseScale()
+        {
+            baseLocalScale = transform.localScale;
+        }
+
         private void Awake()
         {
             CacheComponents();
@@ -170,6 +179,14 @@ namespace Crystalforge.Gameplay.Enemies
             if (movement != null)
             {
                 movement.OnReachedBase -= HandleReachedBase;
+            }
+        }
+
+        private void Update()
+        {
+            if (definition != null && !hasCompletedLifecycle && stats != null && !stats.IsAlive)
+            {
+                Die();
             }
         }
 
@@ -228,6 +245,11 @@ namespace Crystalforge.Gameplay.Enemies
                 : 0;
             movement.ConfigureBarrackPhaseThrough(barrackPhases);
             movement.InitializeAtPathDistance(arenaPath, stats.MoveSpeed, startDistanceAlongPath);
+
+            if (GetComponent<EnemyHealthBar>() == null)
+            {
+                gameObject.AddComponent<EnemyHealthBar>();
+            }
 
             OnJourneyStarted();
             OnInitialized?.Invoke(this);
@@ -407,9 +429,11 @@ namespace Crystalforge.Gameplay.Enemies
                 PlaceholderDeathPop.Spawn(transform.position, popMat);
             }
 
-            OnAnyEnemyDied?.Invoke(this);
-            OnDied?.Invoke(this);
-            OnDespawning?.Invoke(this);
+            try { OnAnyEnemyDied?.Invoke(this); } catch (Exception ex) { Debug.LogError($"[EnemyBase] OnAnyEnemyDied error: {ex.Message}"); }
+            try { OnDied?.Invoke(this); } catch (Exception ex) { Debug.LogError($"[EnemyBase] OnDied error: {ex.Message}"); }
+            try { OnDespawning?.Invoke(this); } catch (Exception ex) { Debug.LogError($"[EnemyBase] OnDespawning error: {ex.Message}"); }
+
+            gameObject.SetActive(false);
             Destroy(gameObject);
         }
 
@@ -448,7 +472,8 @@ namespace Crystalforge.Gameplay.Enemies
             hitFlashBlock ??= new MaterialPropertyBlock();
             hitFlashBlock.SetColor(BaseColorPropertyId, hitFlashColor);
 
-            transform.localScale = baseLocalScale * hitScalePunch;
+            float safePunch = Mathf.Max(1.0f, hitScalePunch);
+            transform.localScale = baseLocalScale * safePunch;
 
             for (int i = 0; i < cachedRenderers.Length; i++)
             {

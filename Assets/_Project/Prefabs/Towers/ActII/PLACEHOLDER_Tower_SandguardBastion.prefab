@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3052963986141087507}
   - component: {fileID: 3627203411026395977}
   - component: {fileID: 189912411206587276}
+  - component: {fileID: 2329850524819858933}
   m_Layer: 0
   m_Name: PLACEHOLDER_Tower_SandguardBastion
   m_TagString: Untagged
@@ -28,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4533011441253154241}
@@ -51,6 +52,7 @@ MonoBehaviour:
   occupiedCoordinate: {x: 0, y: 0}
   hasOccupiedCell: 0
   currentLevel: 1
+  skillTierPurchased: 0
   isCannonBlastUnlocked: 0
   isCannonBlastUpgraded: 0
   isArcherSkillUnlocked: 0
@@ -100,6 +102,27 @@ MonoBehaviour:
   currentLevel: 1
   isAlive: 0
   isSandZoneActive: 0
+--- !u!65 &2329850524819858933
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 592529010876125578}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.25, y: 1.5, z: 1.25}
+  m_Center: {x: 0, y: 0.75, z: 0}
 --- !u!1 &1605011876449558548
 GameObject:
   m_ObjectHideFlags: 0

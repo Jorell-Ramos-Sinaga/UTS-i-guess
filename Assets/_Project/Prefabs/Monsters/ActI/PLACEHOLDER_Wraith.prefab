@@ -119,7 +119,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8538431777017388552}
@@ -157,6 +157,11 @@ MonoBehaviour:
   moveSpeed: 3
   rotationSpeed: 12
   waypointArrivalEpsilon: 0.001
+  obstructionAttackDamage: 4
+  obstructionAttackInterval: 1
+  obstructionEngagePadding: 0.55
+  enemyAttackRange: 1.5
+  physicalRadius: 0.45
 --- !u!114 &5525533799654589844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -172,6 +177,15 @@ MonoBehaviour:
   stats: {fileID: 4594668630046311458}
   movement: {fileID: 6986158382794707240}
   definition: {fileID: 0}
+  originWaveIndex: -1
+  isSummonedByBoss: 0
+  assignedPath: {fileID: 0}
+  assignedSpawnId: 0
+  enableHitFlash: 1
+  hitFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  hitFlashDuration: 0.1
+  hitScalePunch: 1.12
+  enableDeathPop: 1
 --- !u!1 &7263874452989164340
 GameObject:
   m_ObjectHideFlags: 0

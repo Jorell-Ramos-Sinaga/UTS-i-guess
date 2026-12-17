@@ -28,6 +28,10 @@ namespace Crystalforge.Gameplay.Enemies
         [Tooltip("Optional parent Transform for spawned enemy instances to keep the Hierarchy clean.")]
         [SerializeField] private Transform spawnedEnemiesContainer;
 
+        [Header("Visual Scale")]
+        [Min(0.5f)]
+        [SerializeField] private float enemyVisualScaleMultiplier = 1f;
+
         [Header("Group Spawning Defaults")]
         [Min(0.05f)]
         [SerializeField] private float defaultGroupSpawnInterval = 0.6f;
@@ -64,6 +68,47 @@ namespace Crystalforge.Gameplay.Enemies
 
         public event Action<EnemyBase> OnEnemySpawned;
         public event Action<EnemyBase, int> OnEnemyReachedBase;
+
+        public float EnemyVisualScaleMultiplier => Mathf.Max(0.5f, enemyVisualScaleMultiplier);
+
+        private static void ApplyEnemyScaleAndGround(GameObject instance, float groundY, float scaleMult)
+        {
+            if (instance == null) return;
+            float mult = Mathf.Max(0.5f, scaleMult);
+            instance.transform.localScale *= mult;
+
+            // Ground child visuals cleanly so EnemyMovement (which moves root XZ at y=0) never floats or sinks the 2x mesh.
+            Renderer[] rends = instance.GetComponentsInChildren<Renderer>(true);
+            float minY = float.MaxValue;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                if (rends[i] == null || rends[i] is ParticleSystemRenderer) continue;
+                if (rends[i].GetComponent<TMPro.TMP_Text>() != null || rends[i].GetComponent<TextMesh>() != null) continue;
+                float bMin = rends[i].bounds.min.y;
+                if (bMin < minY) minY = bMin;
+            }
+            if (minY < float.MaxValue * 0.5f)
+            {
+                float deltaY = groundY - minY;
+                if (Mathf.Abs(deltaY) > 0.005f)
+                {
+                    // Shift direct children if present; otherwise shift root
+                    if (instance.transform.childCount > 0)
+                    {
+                        float localDelta = deltaY / Mathf.Max(0.01f, instance.transform.localScale.y);
+                        for (int c = 0; c < instance.transform.childCount; c++)
+                        {
+                            Transform ch = instance.transform.GetChild(c);
+                            ch.localPosition += new Vector3(0f, localDelta, 0f);
+                        }
+                    }
+                    else
+                    {
+                        instance.transform.position += new Vector3(0f, deltaY, 0f);
+                    }
+                }
+            }
+        }
 
         private void OnEnable()
         {
@@ -216,6 +261,7 @@ namespace Crystalforge.Gameplay.Enemies
             Vector3 spawnPos = targetRoute.SpawnPosition;
             Transform parent = spawnedEnemiesContainer != null ? spawnedEnemiesContainer : null;
             GameObject instance = Instantiate(definition.Prefab, spawnPos, Quaternion.identity, parent);
+            ApplyEnemyScaleAndGround(instance, spawnPos.y, enemyVisualScaleMultiplier);
             string wavePrefix = originWaveIndex >= 0 ? $"W{originWaveIndex + 1}_" : string.Empty;
             string spawnTag = mapPathTopology != null ? $"{spawnId}_" : string.Empty;
             instance.name = $"{wavePrefix}{spawnTag}{definition.DisplayName}_{totalSpawnedCount + 1:D2}";
@@ -234,6 +280,7 @@ namespace Crystalforge.Gameplay.Enemies
             enemy.OnDespawning += HandleEnemyDespawning;
 
             enemy.Initialize(definition, targetRoute, originWaveIndex, spawnId);
+            enemy.RefreshBaseScale();
             ForestGuardianAbilityController bossCtrl = enemy.GetComponent<ForestGuardianAbilityController>();
             if (bossCtrl != null)
             {
@@ -278,6 +325,7 @@ namespace Crystalforge.Gameplay.Enemies
 
             Transform parent = spawnedEnemiesContainer != null ? spawnedEnemiesContainer : null;
             GameObject instance = Instantiate(definition.Prefab, spawnPos, Quaternion.identity, parent);
+            ApplyEnemyScaleAndGround(instance, spawnPos.y, enemyVisualScaleMultiplier);
             instance.name = $"SplitChild_{definition.DisplayName}_{totalSpawnedCount + 1:D2}";
             instance.transform.localScale *= 0.65f;
 
@@ -392,6 +440,7 @@ namespace Crystalforge.Gameplay.Enemies
 
             Transform parent = spawnedEnemiesContainer != null ? spawnedEnemiesContainer : null;
             GameObject instance = Instantiate(definition.Prefab, spawnPos, Quaternion.identity, parent);
+            ApplyEnemyScaleAndGround(instance, spawnPos.y, enemyVisualScaleMultiplier);
             string wavePrefix = originWaveIndex >= 0 ? $"W{originWaveIndex + 1}_Summon_" : "Summon_";
             string spawnTag = mapPathTopology != null ? $"{inheritedSpawnId}_" : string.Empty;
             instance.name = $"{wavePrefix}{spawnTag}{definition.DisplayName}_{totalSpawnedCount + 1:D2}";

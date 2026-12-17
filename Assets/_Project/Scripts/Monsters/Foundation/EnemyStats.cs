@@ -22,7 +22,7 @@ namespace Crystalforge.Gameplay.Enemies
         public float Defense => defense;
         public float MoveSpeed => moveSpeed;
         public int LeakDamage => leakDamage;
-        public bool IsAlive => currentHealth > 0f;
+        public bool IsAlive => currentHealth > 0.001f;
 
         /// <summary>
         /// Initializes configured stats and runtime HP from the supplied EnemyDefinition.
@@ -81,6 +81,7 @@ namespace Crystalforge.Gameplay.Enemies
 
             float previousHealth = currentHealth;
             currentHealth = Mathf.Max(0f, currentHealth - mitigatedDamage);
+            if (currentHealth <= 0.01f) currentHealth = 0f;
             return previousHealth - currentHealth;
         }
 
@@ -93,6 +94,7 @@ namespace Crystalforge.Gameplay.Enemies
 
             float previousHealth = currentHealth;
             currentHealth = Mathf.Max(0f, currentHealth - mitigatedDamage);
+            if (currentHealth <= 0.01f) currentHealth = 0f;
             return previousHealth - currentHealth;
         }
 

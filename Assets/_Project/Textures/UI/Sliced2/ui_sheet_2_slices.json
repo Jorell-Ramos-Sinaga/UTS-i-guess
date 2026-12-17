@@ -1,0 +1,167 @@
+{
+  "sheetWidth": 2720,
+  "sheetHeight": 1530,
+  "detectedCount": 16,
+  "elements": [
+    {
+      "name": "icon_music",
+      "xMin": 139,
+      "yMin": 174,
+      "xMax": 483,
+      "yMax": 517,
+      "width": 345,
+      "height": 344,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_music.png"
+    },
+    {
+      "name": "icon_muted",
+      "xMin": 558,
+      "yMin": 174,
+      "xMax": 903,
+      "yMax": 517,
+      "width": 346,
+      "height": 344,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_muted.png"
+    },
+    {
+      "name": "icon_fullscreen",
+      "xMin": 978,
+      "yMin": 173,
+      "xMax": 1322,
+      "yMax": 517,
+      "width": 345,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_fullscreen.png"
+    },
+    {
+      "name": "icon_language",
+      "xMin": 1397,
+      "yMin": 174,
+      "xMax": 1741,
+      "yMax": 517,
+      "width": 345,
+      "height": 344,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_language.png"
+    },
+    {
+      "name": "icon_camera",
+      "xMin": 1817,
+      "yMin": 174,
+      "xMax": 2161,
+      "yMax": 517,
+      "width": 345,
+      "height": 344,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_camera.png"
+    },
+    {
+      "name": "icon_vfx",
+      "xMin": 2236,
+      "yMin": 174,
+      "xMax": 2580,
+      "yMax": 518,
+      "width": 345,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_vfx.png"
+    },
+    {
+      "name": "icon_reset",
+      "xMin": 139,
+      "yMin": 643,
+      "xMax": 483,
+      "yMax": 987,
+      "width": 345,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_reset.png"
+    },
+    {
+      "name": "icon_help",
+      "xMin": 558,
+      "yMin": 643,
+      "xMax": 903,
+      "yMax": 987,
+      "width": 346,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_help.png"
+    },
+    {
+      "name": "icon_save",
+      "xMin": 978,
+      "yMin": 643,
+      "xMax": 1322,
+      "yMax": 987,
+      "width": 345,
+      "height": 345,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_save.png"
+    },
+    {
+      "name": "icon_delete",
+      "xMin": 1397,
+      "yMin": 642,
+      "xMax": 1741,
+      "yMax": 987,
+      "width": 345,
+      "height": 346,
+      "file": "Assets/_Project/Textures/UI/Sliced2/icon_delete.png"
+    },
+    {
+      "name": "toggle_off",
+      "xMin": 140,
+      "yMin": 1119,
+      "xMax": 650,
+      "yMax": 1357,
+      "width": 511,
+      "height": 239,
+      "file": "Assets/_Project/Textures/UI/Sliced2/toggle_off.png"
+    },
+    {
+      "name": "toggle_on",
+      "xMin": 758,
+      "yMin": 1119,
+      "xMax": 1267,
+      "yMax": 1357,
+      "width": 510,
+      "height": 239,
+      "file": "Assets/_Project/Textures/UI/Sliced2/toggle_on.png"
+    },
+    {
+      "name": "sym_plus",
+      "xMin": 1416,
+      "yMin": 1141,
+      "xMax": 1610,
+      "yMax": 1335,
+      "width": 195,
+      "height": 195,
+      "file": "Assets/_Project/Textures/UI/Sliced2/sym_plus.png"
+    },
+    {
+      "name": "sym_minus",
+      "xMin": 1732,
+      "yMin": 1204,
+      "xMax": 1923,
+      "yMax": 1272,
+      "width": 192,
+      "height": 69,
+      "file": "Assets/_Project/Textures/UI/Sliced2/sym_minus.png"
+    },
+    {
+      "name": "sym_check",
+      "xMin": 2045,
+      "yMin": 1151,
+      "xMax": 2251,
+      "yMax": 1324,
+      "width": 207,
+      "height": 174,
+      "file": "Assets/_Project/Textures/UI/Sliced2/sym_check.png"
+    },
+    {
+      "name": "sym_cross",
+      "xMin": 2378,
+      "yMin": 1150,
+      "xMax": 2554,
+      "yMax": 1325,
+      "width": 177,
+      "height": 176,
+      "file": "Assets/_Project/Textures/UI/Sliced2/sym_cross.png"
+    }
+  ]
+}

@@ -62,6 +62,7 @@ namespace Crystalforge.Gameplay.UI
 
         private void OnGUI()
         {
+            if (GameplayHudPanelController.HasActiveInstance) return;
             if (!showOverlay || waveManager == null) return;
 
             ResolveFallbackReferences();

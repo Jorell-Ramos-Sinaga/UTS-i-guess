@@ -211,6 +211,18 @@ namespace Crystalforge.Gameplay.Base
             ApplyLeakDamage(effectiveDamage, enemy);
         }
 
+        /// <summary>
+        /// Restores Base HP up to MaxHp (clamped, used by AI Debug controls).
+        /// </summary>
+        public void HealBase(int amount)
+        {
+            if (amount <= 0) return;
+            hasTriggeredDefeat = false;
+            state = PlayerBaseState.Active;
+            currentHp = Mathf.Clamp(currentHp + amount, 1, maxHp);
+            OnHealthChanged?.Invoke(currentHp, maxHp);
+        }
+
         private void TriggerDefeat()
         {
             if (hasTriggeredDefeat) return;

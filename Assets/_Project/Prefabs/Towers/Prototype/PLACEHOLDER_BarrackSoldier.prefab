@@ -422,7 +422,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5088038735730480864}
@@ -443,9 +443,9 @@ MonoBehaviour:
   maxHp: 20
   meleeDamage: 3
   attackInterval: 1.2
-  meleeRange: 1
+  meleeRange: 1.6
   moveSpeed: 3.5
-  blockRadius: 0.55
+  blockRadius: 0.85
   rotationSpeed: 12
   separationRadius: 0.65
   separationStrength: 1.6

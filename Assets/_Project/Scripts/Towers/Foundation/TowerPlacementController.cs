@@ -52,6 +52,10 @@ namespace Crystalforge.Gameplay.Towers
         private bool isPlacing;
         private bool hasPreviewTarget;
         private Vector3 lastPreviewWorldPosition;
+        [Header("Visual Scale")]
+        [Min(0.5f)]
+        [SerializeField] private float towerVisualScaleMultiplier = 1f;
+
         private PlacementValidationResult currentValidation;
         private int lastPlacementFrame = -1;
         private bool isExecutingPlacement;
@@ -388,7 +392,9 @@ namespace Crystalforge.Gameplay.Towers
             if (previewInstance != null)
             {
                 previewInstance.SetActive(true);
-                previewInstance.transform.position = currentValidation.SnappedWorldPosition;
+                Vector3 pos = currentValidation.SnappedWorldPosition;
+                previewInstance.transform.position = pos;
+                GroundObjectBottom(previewInstance, pos.y);
                 ApplyPreviewMaterial(currentValidation.IsValid);
             }
 
@@ -441,6 +447,7 @@ namespace Crystalforge.Gameplay.Towers
                 if (arenaGrid != null && tower.HasOccupiedCell)
                 {
                     arenaGrid.SetCellOccupied(tower.OccupiedCoordinate, false);
+                    TowerPedestalSlot.NotifyTowerRemoved(tower.OccupiedCoordinate);
                 }
 
                 Destroy(tower.gameObject);
@@ -457,6 +464,10 @@ namespace Crystalforge.Gameplay.Towers
             if (tower != null)
             {
                 placedTowers.Remove(tower);
+                if (tower.HasOccupiedCell)
+                {
+                    TowerPedestalSlot.NotifyTowerRemoved(tower.OccupiedCoordinate);
+                }
             }
         }
 
@@ -557,6 +568,8 @@ namespace Crystalforge.Gameplay.Towers
                     return null;
                 }
 
+                ApplyTowerScaleAndGround(towerGo, liveCell.WorldPosition.y);
+
                 towerGo.name = $"{selectedDefinition.Prefab.name}_{liveCell.Coordinates.x}_{liveCell.Coordinates.y}";
 
                 tower = towerGo.GetComponent<TowerBase>();
@@ -635,6 +648,7 @@ namespace Crystalforge.Gameplay.Towers
             }
 
             Debug.Log($"[TowerPlacementController] Placed {displayName} at cell ({liveCell.Coordinates.x}, {liveCell.Coordinates.y}) -> world {liveCell.WorldPosition} (Cost: {cost} Coins).");
+            TowerPedestalSlot.NotifyTowerPlaced(liveCell.Coordinates, tower);
             InvokeTowerPlacedSafely(tower, liveCell);
 
             try
@@ -721,6 +735,7 @@ namespace Crystalforge.Gameplay.Towers
 
             previewInstance = Instantiate(sourcePrefab);
             previewInstance.name = "PLACEHOLDER_PlacementPreview";
+            ApplyTowerScaleAndGround(previewInstance, arenaGrid != null ? arenaGrid.GridOrigin.y : 0f);
 
             // Strip gameplay components, world labels, and colliders so preview is purely visual
             TowerCombatController combat = previewInstance.GetComponent<TowerCombatController>();
@@ -801,6 +816,38 @@ namespace Crystalforge.Gameplay.Towers
             if (previewInstance != null)
             {
                 previewInstance.SetActive(false);
+            }
+        }
+
+        public float TowerVisualScaleMultiplier => Mathf.Max(0.5f, towerVisualScaleMultiplier);
+
+        private void ApplyTowerScaleAndGround(GameObject target, float groundY)
+        {
+            if (target == null) return;
+            float mult = Mathf.Max(0.5f, towerVisualScaleMultiplier);
+            target.transform.localScale *= mult;
+            GroundObjectBottom(target, groundY);
+        }
+
+        private static void GroundObjectBottom(GameObject target, float groundY)
+        {
+            if (target == null) return;
+            Renderer[] rends = target.GetComponentsInChildren<Renderer>(true);
+            float minY = float.MaxValue;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                if (rends[i] == null || rends[i] is ParticleSystemRenderer) continue;
+                if (rends[i].GetComponent<TMPro.TMP_Text>() != null || rends[i].GetComponent<TextMesh>() != null) continue;
+                float bMin = rends[i].bounds.min.y;
+                if (bMin < minY) minY = bMin;
+            }
+            if (minY < float.MaxValue * 0.5f)
+            {
+                float deltaY = groundY - minY;
+                if (Mathf.Abs(deltaY) > 0.005f)
+                {
+                    target.transform.position += new Vector3(0f, deltaY, 0f);
+                }
             }
         }
 

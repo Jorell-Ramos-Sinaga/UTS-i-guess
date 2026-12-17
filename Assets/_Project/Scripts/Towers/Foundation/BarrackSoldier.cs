@@ -159,7 +159,8 @@ namespace Crystalforge.Gameplay.Towers
 
             // Clamp starting position strictly within guardRadius
             transform.position = ClampToGuardRadius(transform.position);
-            patrolTarget = ComputeNextPatrolPoint();
+            patrolTarget = PushOutsideBuildings(ComputeNextPatrolPoint());
+            transform.position = PushOutsideBuildings(transform.position);
 
             PathObstructionRegistry.Register(this);
         }
@@ -326,7 +327,7 @@ namespace Crystalforge.Gameplay.Towers
 
                 float step = Mathf.Min(moveSpeed * Time.deltaTime, Mathf.Max(0f, dist - meleeRange * 0.85f));
                 Vector3 nextPos = myPos + combined.normalized * step;
-                transform.position = ClampToGuardRadius(nextPos);
+                transform.position = PushOutsideBuildings(ClampToGuardRadius(nextPos));
             }
         }
 
@@ -347,14 +348,66 @@ namespace Crystalforge.Gameplay.Towers
             if (dist <= 0.15f)
             {
                 patrolPauseTimer = patrolPauseDuration;
-                patrolTarget = ComputeNextPatrolPoint();
+                patrolTarget = PushOutsideBuildings(ComputeNextPatrolPoint());
                 return;
             }
 
             Vector3 dir = toPoint / dist;
             FaceDirection(dir);
             float step = Mathf.Min(moveSpeed * 0.65f * Time.deltaTime, dist);
-            transform.position = ClampToGuardRadius(myPos + dir * step);
+            transform.position = PushOutsideBuildings(ClampToGuardRadius(myPos + dir * step));
+        }
+
+        /// <summary>
+        /// Ensures soldiers never clip, rally, or stand inside Barrack buildings or other solid tower structures.
+        /// </summary>
+        public Vector3 PushOutsideBuildings(Vector3 candidatePos)
+        {
+            Vector3 p = candidatePos;
+            float soldierRadius = Mathf.Max(0.65f, blockRadius);
+
+            // 1. Keep outside own Barrack building footprint at guardCenter
+            Vector3 fromCenter = new Vector3(p.x - guardCenter.x, 0f, p.z - guardCenter.z);
+            float minBarrackClearance = 2.05f;
+            float distCenter = fromCenter.magnitude;
+            if (distCenter < minBarrackClearance)
+            {
+                Vector3 dir = distCenter > 0.001f
+                    ? fromCenter / distCenter
+                    : Quaternion.Euler(0f, slotIndex * 120f + 30f, 0f) * Vector3.forward;
+                p.x = guardCenter.x + dir.x * minBarrackClearance;
+                p.z = guardCenter.z + dir.z * minBarrackClearance;
+            }
+
+            // 2. Keep outside any placed Tower / Building collider footprint
+            TowerPlacementController placer = FindAnyObjectByType<TowerPlacementController>();
+            if (placer != null && placer.PlacedTowers != null)
+            {
+                for (int i = 0; i < placer.PlacedTowers.Count; i++)
+                {
+                    TowerBase bldg = placer.PlacedTowers[i];
+                    if (bldg == null) continue;
+                    Vector3 bp = bldg.transform.position;
+                    float buildingRadius = 1.45f;
+                    Collider col = bldg.GetComponent<Collider>();
+                    if (col != null)
+                    {
+                        Bounds b = col.bounds;
+                        buildingRadius = Mathf.Max(buildingRadius, Mathf.Max(b.extents.x, b.extents.z));
+                    }
+                    float minDist = buildingRadius + soldierRadius;
+                    Vector3 delta = new Vector3(p.x - bp.x, 0f, p.z - bp.z);
+                    float d = delta.magnitude;
+                    if (d < minDist)
+                    {
+                        Vector3 pushDir = d > 0.001f ? delta / d : Vector3.forward;
+                        p.x = bp.x + pushDir.x * minDist;
+                        p.z = bp.z + pushDir.z * minDist;
+                    }
+                }
+            }
+
+            return p;
         }
 
         private EnemyBase FindNearestEnemyInGuardRadius()

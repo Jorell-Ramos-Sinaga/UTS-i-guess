@@ -21,8 +21,8 @@ MonoBehaviour:
   overridePrefabCombatStats: 1
   attackDamage: 7
   attackInterval: 1
-  attackRange: 5.5
-  projectileSpeed: 15
+  attackRange: 8
+  projectileSpeed: 16
   targetingPriority: 0
   placementSurface: 0
   endpointBufferCells: 0
@@ -160,6 +160,24 @@ MonoBehaviour:
     soulReleasePlusDamage: 50
     soulReleaseBaseRadius: 3.5
     soulReleasePlusRadius: 5
+  isCrystalBeaconTower: 0
+  crystalBeaconSettings:
+    isProvisionalPrototype: 1
+    auraRadius: 5
+    rangeBonusUnits: 1.2
+    auraRefreshInterval: 0.25
+    auraBuffDuration: 0.6
+    harmonicFieldUnlockLevel: 2
+    harmonicFieldPlusUnlockLevel: 4
+    harmonicBaseSpeedMultiplier: 1.2
+    harmonicPlusSpeedMultiplier: 1.35
+    prismaticSurgeUnlockLevel: 3
+    prismaticSurgePlusUnlockLevel: 5
+    prismaticDamageMultiplier: 1.3
+    prismaticBaseDuration: 3.5
+    prismaticPlusDuration: 5.5
+    prismaticBaseCooldown: 9
+    prismaticPlusCooldown: 6
   upgradeTiers:
   - targetLevel: 2
     tierLabel: Lv2 - Soul Reserve (TBD)
@@ -209,6 +227,12 @@ MonoBehaviour:
     unlocksSoulEfficiencyPlus: 0
     unlocksSoulRelease: 0
     unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 3
     tierLabel: Lv3 - Soul Release (TBD)
     isProvisionalPrototype: 1
@@ -257,6 +281,12 @@ MonoBehaviour:
     unlocksSoulEfficiencyPlus: 0
     unlocksSoulRelease: 1
     unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 4
     tierLabel: Lv4 - Soul Efficiency+ (TBD)
     isProvisionalPrototype: 1
@@ -305,6 +335,12 @@ MonoBehaviour:
     unlocksSoulEfficiencyPlus: 1
     unlocksSoulRelease: 0
     unlocksSoulReleasePlus: 0
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   - targetLevel: 5
     tierLabel: Lv5 - Soul Release+ (TBD)
     isProvisionalPrototype: 1
@@ -353,6 +389,12 @@ MonoBehaviour:
     unlocksSoulEfficiencyPlus: 0
     unlocksSoulRelease: 0
     unlocksSoulReleasePlus: 1
+    crystalBeaconAuraRadiusBonus: 0
+    crystalBeaconRangeBonus: 0
+    unlocksHarmonicField: 0
+    unlocksHarmonicFieldPlus: 0
+    unlocksPrismaticSurge: 0
+    unlocksPrismaticSurgePlus: 0
   cannonBlastConfig:
     isProvisionalPrototype: 1
     enabledOnTower: 0
